@@ -1,6 +1,7 @@
 <pre class='metadata'>
-Title: Your Spec Title
-Shortname: your-spec
+Title: Finding: Updatable Components on Which Browsers Rely
+!Subtitle: Working short name: Global User Agent Components (GUACs)
+Shortname: guac
 Level: None
 Status: DRAFT-FINDING
 Group: TAG
