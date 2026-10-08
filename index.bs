@@ -641,5 +641,3 @@ Legend: OK = met, NO = not met, ~ = conditional (see footnotes), - = not reached
   }
 }
 </pre>
-
-Introduction here.
