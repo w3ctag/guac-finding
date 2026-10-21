@@ -22,12 +22,6 @@ Markup Shorthands: markdown yes, css no
 Boilerplate: conformance no
 </pre>
 
-# Status of This Document # {#status-of-this-document}
-
-*A draft Finding of the W3C Technical Architecture Group (TAG). Working short name:* **Global User Agent Components (GUACs)** *— see [[#naming]] on the name.*
-
-This is a **draft Finding** of the W3C TAG. It does not represent consensus of the TAG or of W3C, has no formal standing, and will change. It is **non-normative**: it records architectural guidance. 
-
 # How to Read This Document # {#how-to-read-this-document}
 
 Guidance is tagged with its intended audience:
@@ -38,9 +32,9 @@ Guidance is tagged with its intended audience:
 
 Statements of fact, motivation, and rationale are non-normative and use no requirement keywords. Notes and examples are non-normative.
 
-# Relationship to existing W3C guidance # {#relationship-to-existing-w3c-guidance}
+# Relationship to existing W3C guidance # {#relashionship-to-existing-guidance}
 
-This Finding composes with, and does not replace, existing guidance. A GUAC specification is expected to satisfy the relevant parts of: the priority of constituencies [[RFC8890]], [[DESIGN-PRINCIPLES]]; the [[PRIVACY-PRINCIPLES]]; the [[ETHICAL-WEB]]; and [[FINGERPRINTING-GUIDANCE]]. Every GUAC spec **SHOULD** answer the [[SECURITY-PRIVACY-QUESTIONNAIRE]], with GUAC-specific attention to the threats in [[#privacy-threat-model]]. [=specification authors=]
+This Finding composes with, and does not replace, existing guidance. A GUAC specification is expected to satisfy the relevant parts of: the priority of constituencies [[RFC8890]], [[DESIGN-PRINCIPLES]]; the [[PRIVACY-PRINCIPLES]]; the [[ETHICAL-WEB]]; and [[FINGERPRINTING-GUIDANCE]]. Every GUAC spec SHOULD answer the [[SECURITY-PRIVACY-QUESTIONNAIRE]], with GUAC-specific attention to the threats in § 8 Privacy threat model. specification authors
 
 # Background and scope # {#background-and-scope}
 
@@ -358,7 +352,7 @@ Because GUACs are shared, persistent, and locally executed, they create privacy 
 
 A proposal most needs to address at least these four threats up front: **T1, T2, T4, and T5**. T2 and T4 are the ones most often overlooked, precisely because a GUAC is shared by construction: its warm state and its very acquisition are cross-origin observables.
 
-# The finding: architectural guidance # {#the-finding-architectural-guidance}
+# Architectural Guidelines # {#the-finding-architectural-guidance}
 
 *Each item states its intended strength and audience; see [[#how-to-read-this-document]].*
 
@@ -373,7 +367,7 @@ Effects and derived state exposed to Web content **SHOULD** be scoped to the ori
 * whether a component is present/downloaded is **implicitly observable** the moment it affects a return value or timing; and
 * sites often need to **query availability explicitly** to give a reasonable experience. A "read this to me" button is useless if the first click stalls for minutes while a component downloads; the site needs enough to show progress or a fallback.
 
-So: scope cross-origin *effects* to nothing, but treat **availability/readiness as a designed, minimised, first-class part of the API** [=specification authors=] rather than pretending it is hidden. Keep that surface **coarse** (threat T1): expose readiness, not fine-grained identity (exact versions, precise timing).
+Scope cross-origin *effects* to nothing, but treat **availability/readiness as a designed, minimised, first-class part of the API** [=specification authors=] rather than pretending it is hidden. Keep that surface **coarse** (threat T1): expose readiness, not fine-grained identity (exact versions, precise timing).
 
 ## Device-bound by default ## {#device-bound-by-default}
 
@@ -384,7 +378,7 @@ This is **not** an absolute rule:
 * a user may legitimately **choose a remote service provider** or accept a remote data controller to obtain a capability, or to obtain it for free; and
 * some user agents are, by design, **streaming/thin clients** that execute much of their work off the local device.
 
-So: **default to on-device; permit off-device processing only as a user-visible, user-controllable choice** ([[#local-by-default-remote-by-consent]]); never let remote interaction become a silent path for moving user data off the device.
+**Default to on-device; permit off-device processing only as a user-visible, user-controllable choice** ([[#local-by-default-remote-by-consent]]); never let remote interaction become a silent path for moving user data off the device.
 
 ## Local by default, remote by consent and not forced by the site ## {#local-by-default-remote-by-consent}
 
@@ -492,7 +486,7 @@ The procedure to recognise a resource is GUAC is presented **in order** as follo
 1. **Precondition**: is it a discrete component the **UA or OS delivers to and manages on the device**? Not an OS/device binding, a remote/cloud endpoint, per-user data, or an origin-provided script.
 2. **G1 - independently updatable:** delivered/updated independently of the UA's *significant version*, not only in lockstep with the browser binary.
 3. **G2 - shared beyond one feature:** one installed copy used by >1 feature, or reachable by >1 origin.
-4. **Web-exposed?** can Web content invoke it or observe its effects? -> **Web-exposed GUAC** (Finding applies in full) vs **Internal-only GUAC** (all but the cross-origin principles).
+4. **Web-exposed?** can Web content invoke it or observe its effects? IF **Web-exposed GUAC** (THEN: Finding applies in full) ELSE **Internal-only GUAC** (THEN: all but the cross-origin principles).
 
 Legend: OK = met, NO = not met, ~ = conditional (see footnotes), - = not reached (a gate already decided it).
 
@@ -556,7 +550,7 @@ Legend: OK = met, NO = not met, ~ = conditional (see footnotes), - = not reached
   </tbody>
 </table>
 
-## Footnotes (conditional rows) ## {#footnotes}
+**Footnotes (conditional rows):**
 
 * **(a) Speech-to-text.** A GUAC only where the browser uses a delivered **on-device** ASR model; where it routes audio to **cloud** ASR it fails the precondition (remote service).
 * **(b) Page translation.** This internal translate UI is internal-only, but the *same* on-device translation model is a **web-exposed GUAC** when reached through the Translator API (#05) -- one component, two access paths.
