@@ -623,7 +623,7 @@ A vendor's exact model output **SHOULD NOT** become part of the Web compatibilit
 * **Adversarial robustness:** consider adversarial inputs, model extraction/inversion, and (where training is enabled) data poisoning.
 
 * **Data sensitivity:** minimise retention; prevent memorisation/reconstruction of inputs; ensure outputs cannot infer private data; ensure timing/accuracy variation does not create side channels 
-   (threats <a href="#threat-local-inference-leakage">local-inference leakage</a>, <a href="#threat-warm-vs-cold-timing">warm-vs-cold timing</a>).
+    (threats <a href="#threat-local-inference-leakage">local-inference leakage</a>, <a href="#threat-warm-vs-cold-timing">warm-vs-cold timing</a>).
 
 * **User agency:** provide visibility into ML components, allow disabling where feasible, and provide controls to reset learned/adaptive behaviour.
 
