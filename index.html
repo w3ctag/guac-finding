@@ -8,7 +8,7 @@
   <meta content="Bikeshed version 49e9fdd4f, updated Tue Oct 13 14:27:53 2026 -0700" name="generator">
   <link href="https://w3ctag.github.io/guac-finding/" rel="canonical">
   <link href="https://www.w3.org/2008/site/images/favicon.ico" rel="icon">
-  <meta content="6a565a85a3ff42a6de15669f72f3b1eb2ec5b1ba" name="revision">
+  <meta content="b6d905e1a4db0743a93610683e583e4df38924bd" name="revision">
   <meta content="dark light" name="color-scheme">
   <link href="https://www.w3.org/StyleSheets/TR/2021/dark.css" media="(prefers-color-scheme: dark)" rel="stylesheet" type="text/css">
 <style>
@@ -631,7 +631,7 @@ dfn > a.self-link::before      { content: "#"; }
 </p>
    <h1 class="no-ref p-name" id="title">Finding: Updatable Components on Which Browsers Rely</h1>
    <p id="w3c-state"><a href="https://tag.w3.org/findings/">Draft Finding of the TAG</a>,
-    <time class="dt-updated" datetime="2026-10-21">21 October 2026</time></p>
+    <time class="dt-updated" datetime="2026-11-02">2 November 2026</time></p>
    <details open>
     <summary>More details about this document</summary>
     <div data-fill-with="spec-metadata">
@@ -657,8 +657,14 @@ dfn > a.self-link::before      { content: "#"; }
   </div>
   <div class="p-summary" data-fill-with="abstract">
    <h2 class="heading no-num no-ref no-toc settled" id="abstract"><span class="content">Abstract</span></h2>
-   <p>Browsers, and the operating systems they run on, increasingly rely on large software components such as machine-learning models, media codecs, language packs, speech and OCR engines, that are delivered and updated independently of the user agent’s significant version, shared across more than one feature, and often downloaded after the user agent is installed. This Finding calls that class of component a Global User Agent Component (GUAC), describes the architectural and trust models under which such components operate, sets out a privacy-first threat model, and gives architectural guidance for designing Web features that depend on them.</p>
-   <p>The guidance reduces to one headline and four supporting conditions. The key takeaway is design the Web API around the capability, not around the component: keep the component an implementation detail. The core guidances are: keep processing device-bound by default (with user-chosen exceptions), keep effects origin-bound, make execution local by default and remote only by user consent, and keep the user in control. Several of these are defaults and design pressures, not absolute rules; the Finding is explicit about where and why, because reviewers rightly showed that absolutism breaks.</p>
+   <p>Browsers, and the operating systems they run on, increasingly rely on large software components such as machine-learning models, media codecs, language packs, speech and OCR engines,
+that are delivered and updated independently of the user agent’s significant version, shared across more than one feature, and often downloaded after the user agent is installed.
+This Finding calls that class of component a Global User Agent Component (GUAC), describes the architectural and trust models under which such components operate, sets out a privacy-first threat model,
+and gives architectural guidance for designing Web features that depend on them.</p>
+   <p>The guidance reduces to one headline and four supporting conditions.
+The key takeaway is design the Web API around the capability, not around the component: keep the component an implementation detail.
+The core guidances are: keep processing device-bound by default (with user-chosen exceptions), keep effects origin-bound, make execution local by default and remote only by user consent, and keep the user in control.
+Several of these are defaults and design pressures, not absolute rules; the Finding is explicit about where and why, because reviewers rightly showed that absolutism breaks.</p>
   </div>
   <h2 class="heading no-num no-ref no-toc settled" id="sotd"><span class="content">Status of this document</span></h2>
   <div data-fill-with="status">
@@ -769,7 +775,7 @@ dfn > a.self-link::before      { content: "#"; }
   </nav>
   <main>
    <h2 class="heading settled" data-level="1" id="how-to-read-this-document"><span class="secno">1. </span><span class="content">How to Read This Document</span><a class="self-link" href="#how-to-read-this-document"></a></h2>
-   <p>Guidance is tagged with its intended audience:</p>
+   <p>Guidance identifies its intended audience using an "Applies to" label before the relevant text:</p>
    <ul>
     <li data-md>
      <p><dfn class="dfn-paneled" data-dfn-type="dfn" data-noexport id="specification-authors">specification authors</dfn>: authors and editors of specifications that define, expose, or depend on a GUAC.</p>
@@ -778,78 +784,145 @@ dfn > a.self-link::before      { content: "#"; }
     <li data-md>
      <p><dfn class="dfn-paneled" data-dfn-type="dfn" data-noexport id="distribution-providers">distribution providers</dfn>: parties that distribute or host GUAC artifacts.</p>
    </ul>
-   <p>Statements of fact, motivation, and rationale are non-normative and use no requirement keywords. Notes and examples are non-normative.</p>
+   <p>A subsection-level label applies to the guidance that follows, up to the next audience label or heading.
+Where audiences differ, labels precede the relevant paragraph or list item instead.</p>
+   <p>Statements of fact, motivation, and rationale are non-normative and use no requirement keywords.
+Notes and examples are non-normative.</p>
    <h2 class="heading settled" data-level="2" id="relashionship-to-existing-guidance"><span class="secno">2. </span><span class="content">Relationship to existing W3C guidance</span><a class="self-link" href="#relashionship-to-existing-guidance"></a></h2>
-   <p>This Finding composes with, and does not replace, existing guidance. A GUAC specification is expected to satisfy the relevant parts of: the priority of constituencies <a data-link-type="biblio" href="#biblio-rfc8890" title="The Internet is for End Users">[RFC8890]</a>, <a data-link-type="biblio" href="#biblio-design-principles" title="Web Platform Design Principles">[DESIGN-PRINCIPLES]</a>; the <a data-link-type="biblio" href="#biblio-privacy-principles" title="Privacy Principles">[PRIVACY-PRINCIPLES]</a>; the <a data-link-type="biblio" href="#biblio-ethical-web" title="Ethical Web Principles">[ETHICAL-WEB]</a>; and <a data-link-type="biblio" href="#biblio-fingerprinting-guidance" title="Mitigating Browser Fingerprinting in Web Specifications">[FINGERPRINTING-GUIDANCE]</a>. Every GUAC spec SHOULD answer the <a data-link-type="biblio" href="#biblio-security-privacy-questionnaire" title="Self-Review Questionnaire: Security and Privacy">[SECURITY-PRIVACY-QUESTIONNAIRE]</a>, with GUAC-specific attention to the threats in § 8 Privacy threat model. specification authors</p>
+   <p>This Finding composes with, and does not replace, existing guidance.
+A GUAC specification is expected to satisfy the relevant parts of: 
+the priority of constituencies <a data-link-type="biblio" href="#biblio-rfc8890" title="The Internet is for End Users">[RFC8890]</a>, <a data-link-type="biblio" href="#biblio-design-principles" title="Web Platform Design Principles">[DESIGN-PRINCIPLES]</a>; the <a data-link-type="biblio" href="#biblio-privacy-principles" title="Privacy Principles">[PRIVACY-PRINCIPLES]</a>; the <a data-link-type="biblio" href="#biblio-ethical-web" title="Ethical Web Principles">[ETHICAL-WEB]</a>; and <a data-link-type="biblio" href="#biblio-fingerprinting-guidance" title="Mitigating Browser Fingerprinting in Web Specifications">[FINGERPRINTING-GUIDANCE]</a>.</p>
+   <p><strong>Applies to:</strong> <a data-link-type="dfn" href="#specification-authors" id="ref-for-specification-authors">specification authors</a>.</p>
+   <p>Every GUAC spec SHOULD answer the <a data-link-type="biblio" href="#biblio-security-privacy-questionnaire" title="Self-Review Questionnaire: Security and Privacy">[SECURITY-PRIVACY-QUESTIONNAIRE]</a>, with GUAC-specific attention to the threats in § 8 Privacy threat model.</p>
    <h2 class="heading settled" data-level="3" id="background-and-scope"><span class="secno">3. </span><span class="content">Background and scope</span><a class="self-link" href="#background-and-scope"></a></h2>
-   <p>User agents used to ship as one binary on one release cadence. That is no longer the norm. To deliver capabilities such as on-device translation, speech recognition, image processing, and OCR (all of which depend on large, frequently evolving software components) browsers <strong>and operating systems</strong> now download and manage those components, share them across many features, and update them independently of the browser release.</p>
-   <p>GUACs are attractive because they let the platform evolve faster and run advanced capabilities locally. But they relax three assumptions the Web relies on: <strong>origin isolation</strong> (observable state is scoped to an origin), <strong>cross-origin statelessness</strong> (one origin cannot infer another’s activity through shared machinery), and <strong>decentralization</strong> (no single party is a mandatory gatekeeper). Left unmanaged, GUACs can expand the fingerprinting surface, open side channels, introduce persistent non-origin-scoped state, concentrate control in vendor distribution systems, and erode user agency.</p>
-   <p>This Finding is <strong>not</strong> about the OS/hardware bindings that make up most of the existing platform (Bluetooth, USB, sensors, clipboard, the platform authenticator, the payment sheet): those are APIs over an OS subsystem with no separately delivered, shared, updatable component behind them, and the Web already has patterns for them. It is about the newer situation where a <em>substantial, separately updatable component</em> sits between Web content and the platform.</p>
+   <p>User agents used to ship as one binary on one release cadence.
+That is no longer the norm. 
+To deliver capabilities such as on-device translation, speech recognition, image processing, and OCR (all of which depend on large, frequently evolving software components) browsers <strong>and operating systems</strong> now download and manage those components, 
+share them across many features, and update them independently of the browser release.</p>
+   <p>GUACs are attractive because they let the platform evolve faster and run advanced capabilities locally.
+But they relax three assumptions the Web relies on: <strong>origin isolation</strong> (observable state is scoped to an origin), <strong>cross-origin statelessness</strong> (one origin cannot infer another’s activity through shared machinery), and <strong>decentralization</strong> 
+(no single party is a mandatory gatekeeper). 
+Left unmanaged, GUACs can expand the fingerprinting surface, open side channels, introduce persistent non-origin-scoped state, concentrate control in vendor distribution systems, and erode user agency.</p>
+   <p>This Finding is <strong>not</strong> about the OS/hardware bindings that make up most of the existing platform (Bluetooth, USB, sensors, clipboard, the platform authenticator, the payment sheet):
+those are APIs over an OS subsystem with no separately delivered, shared, updatable component behind them, and the Web already has patterns for them. 
+It is about the newer situation where a <em>substantial, separately updatable component</em> sits between Web content and the platform.</p>
    <h3 class="heading settled" data-level="3.1" id="naming"><span class="secno">3.1. </span><span class="content">A note on naming</span><a class="self-link" href="#naming"></a></h3>
-   <p>There is not yet agreement on the name. "Global User Agent Component" tries to capture two ideas: the component is <strong>shared</strong> (across origins and/or features, not private to one) and it is <strong>managed globally</strong> at the user-agent or OS level rather than per-site.</p>
-   <p>There is also a real question of whether the load-bearing property is <strong>updatable</strong> (can be updated out of band) or <strong>separable</strong> (can be detached from the browser at all). The two usually travel together, but "separable" implies something subtly different, and the distinction matters for older subsystems (for example, speech engines that predate a given install but could in principle be updated later). This Finding keys its definition on <em>independent updatability relative to the user agent’s</em> <a href="https://wicg.github.io/ua-client-hints/#user-agent-significant-version">significant version</a> and flags separability where it differs. The exact name is an <a href="#open-questions">open question</a>.</p>
+   <p>There is not yet agreement on the name.
+"Global User Agent Component" tries to capture two ideas: the component is <strong>shared</strong> (across origins and/or features, not private to one) and it is <strong>managed globally</strong> at the user-agent or OS level rather than per-site.</p>
+   <p>There is also a real question of whether the load-bearing property is <strong>updatable</strong> (can be updated out of band) or <strong>separable</strong> (can be detached from the browser at all).
+The two usually travel together, but "separable" implies something subtly different, and the distinction matters for older subsystems (for example, speech engines that predate a given install but could in principle be updated later). 
+This Finding keys its definition on <em>independent updatability relative to the user agent’s</em> <a href="https://wicg.github.io/ua-client-hints/#user-agent-significant-version">significant version</a> and flags separability where it differs. 
+The exact name is an <a href="#open-questions">open question</a>.</p>
    <h2 class="heading settled" data-level="4" id="why-these-components-exist"><span class="secno">4. </span><span class="content">Why these components exist</span><a class="self-link" href="#why-these-components-exist"></a></h2>
-   <p>These components exist because a <strong>platform provider</strong> (a browser or OS vendor) wants to offer users capabilities that are impractical to ship per-site or per-release. Some of the reasons can be:</p>
+   <p>These components exist because a <strong>platform provider</strong> (a browser or OS vendor) wants to offer users capabilities that are impractical to ship per-site or per-release.
+Some of the reasons can be:</p>
    <ul>
     <li data-md>
-     <p><strong>Access to heavy, shared compute.</strong> Some capabilities need a large model or codec; one shared, managed component beats every site shipping its own multi-hundred-megabyte copy.</p>
+     <p><strong>Access to heavy, shared compute.</strong>
+Some capabilities need a large model or codec; one shared, managed component beats every site shipping its own multi-hundred-megabyte copy.</p>
     <li data-md>
-     <p><strong>Faster improvement.</strong> Tying model or codec improvements to the browser release train delays them; independent delivery ships them sooner.</p>
+     <p><strong>Faster improvement.</strong>
+Tying model or codec improvements to the browser release train delays them; independent delivery ships them sooner.</p>
     <li data-md>
-     <p><strong>Consistent capability and accessibility.</strong> A shared component can give users, including assistive-technology users, a more uniform experience across sites and, sometimes, across browsers.</p>
+     <p><strong>Consistent capability and accessibility.</strong>
+A shared component can give users, including assistive-technology users, a more uniform experience across sites and, sometimes, across browsers.</p>
    </ul>
-   <p>The architectural challenge is to capture these benefits <strong>without</strong> trading away privacy, user agency, interoperability, and decentralization. A shared, persistent, locally executed component is, almost by construction, a cross-origin observable and a new fingerprinting surface. That tension is the subject of this Finding.</p>
+   <p>The architectural challenge is to capture these benefits <strong>without</strong> trading away privacy, user agency, interoperability, and decentralization.
+A shared, persistent, locally executed component is, almost by construction, a cross-origin observable and a new fingerprinting surface. 
+That tension is the subject of this Finding.</p>
    <h2 class="heading settled" data-level="5" id="what-is-a-global-ua-component"><span class="secno">5. </span><span class="content">What is a Global UA Component?</span><a class="self-link" href="#what-is-a-global-ua-component"></a></h2>
-   <p>A <strong>Global User Agent Component (GUAC)</strong> is a <strong>discrete software artifact</strong> (such as a model, codec, language pack, data set, or engine) that the <strong>user agent or operating system delivers to and manages on the user’s device</strong>, and that satisfies <strong>both</strong> gating criteria below. Three conditions must hold: a <em>precondition</em> on what the thing is, and two <em>gates</em>.</p>
+   <p>A <strong>Global User Agent Component (GUAC)</strong> is a <strong>discrete software artifact</strong> (such as a model, codec, language pack, data set, or engine) that the <strong>user agent or operating system delivers to and manages on the user’s device</strong>, and that satisfies <strong>both</strong> gating criteria below.
+Three conditions must hold: a <em>precondition</em> on what the thing is, and two <em>gates</em>.</p>
    <ul>
     <li data-md>
-     <p><strong>Precondition: a managed, on-device component (not a binding, endpoint, or data).</strong> There is a discrete artifact the UA or OS delivers and manages on the device. This <strong>excludes</strong>: thin bindings to an OS subsystem or device (Bluetooth, sensors, clipboard, the platform authenticator, geolocation); purely remote/cloud endpoints (a server-side model the browser merely calls); per-user data (the autofill store); and origin-provided scripts or service-worker assets. <a data-link-type="dfn" href="#user-agents" id="ref-for-user-agents">user agents</a> <a data-link-type="dfn" href="#distribution-providers" id="ref-for-distribution-providers">distribution providers</a></p>
+     <p><strong>Applies to:</strong> <a data-link-type="dfn" href="#user-agents" id="ref-for-user-agents">user agents</a> and <a data-link-type="dfn" href="#distribution-providers" id="ref-for-distribution-providers">distribution providers</a>.
+<strong>Precondition: a managed, on-device component (not a binding, endpoint, or data).</strong> 
+There is a discrete artifact the UA or OS delivers and manages on the device.
+This <strong>excludes</strong>: thin bindings to an OS subsystem or device (Bluetooth, sensors, clipboard, the platform authenticator, geolocation); 
+purely remote/cloud endpoints (a server-side model the browser merely calls); per-user data (the autofill store); and origin-provided scripts or service-worker assets.</p>
     <li data-md>
-     <p><strong>G1: Independently updatable.</strong> It is delivered or updated <strong>independently of the user agent’s</strong> <a href="https://wicg.github.io/ua-client-hints/#user-agent-significant-version">significant version</a>, on its own pace, typically downloaded after install, rather than only in lockstep with the browser binary. <a data-link-type="dfn" href="#user-agents" id="ref-for-user-agents①">user agents</a> <a data-link-type="dfn" href="#distribution-providers" id="ref-for-distribution-providers①">distribution providers</a></p>
+     <p><strong>Applies to:</strong> <a data-link-type="dfn" href="#user-agents" id="ref-for-user-agents①">user agents</a> and <a data-link-type="dfn" href="#distribution-providers" id="ref-for-distribution-providers①">distribution providers</a>.
+<strong>G1: Independently updatable.</strong>
+It is delivered or updated <strong>independently of the user agent’s</strong> <a href="https://wicg.github.io/ua-client-hints/#user-agent-significant-version">significant version</a>, on its own pace, typically downloaded after install, rather than only in lockstep with the browser binary.</p>
     <li data-md>
-     <p><strong>G2: Shared beyond one feature.</strong> A <strong>single installed copy is used by more than one Web feature, or is reachable/observable by more than one origin.</strong> It is not private to one feature, nor to a single origin’s own use. <a data-link-type="dfn" href="#specification-authors" id="ref-for-specification-authors">specification authors</a></p>
+     <p><strong>Applies to:</strong> <a data-link-type="dfn" href="#specification-authors" id="ref-for-specification-authors①">specification authors</a>.
+<strong>G2: Shared beyond one feature.</strong>
+A <strong>single installed copy is used by more than one Web feature, or is reachable/observable by more than one origin.</strong>
+It is not private to one feature, nor to a single origin’s own use.</p>
    </ul>
-   <p>All three must hold. Large size, hardware acceleration, and being a machine-learning model are <em>common</em> but are <strong>not</strong> defining; a small, CPU-only artifact that meets the precondition and both gates is still a GUAC.</p>
-   <p><strong>Examples.</strong> On-device language-detection and translation models; speech-recognition and speech-synthesis engines; downloadable/updatable <strong>media codecs</strong> (for example, a content-decryption module, or a codec delivered out of band rather than built into the browser binary); OCR engines; on-device general-purpose models exposed through emerging APIs. Two clusters are already in TAG review: the <a href="https://github.com/w3ctag/design-reviews/issues/948">Translator / language-detector API</a> and the on-device <a href="https://github.com/w3ctag/design-reviews/issues/1093">Prompt/Summarizer/Writer/Rewriter APIs</a>.</p>
+   <p>All three must hold.
+Large size, hardware acceleration, and being a machine-learning model are <em>common</em> but are <strong>not</strong> defining; a small, CPU-only artifact that meets the precondition and both gates is still a GUAC.</p>
+   <p><strong>Examples.</strong>
+On-device language-detection and translation models; 
+speech-recognition and speech-synthesis engines; 
+downloadable/updatable <strong>media codecs</strong> (for example, a content-decryption module, or a codec delivered out of band rather than built into the browser binary); 
+OCR engines; 
+on-device general-purpose models exposed through emerging APIs. 
+Two clusters are already in TAG review: the <a href="https://github.com/w3ctag/design-reviews/issues/948">Translator / language-detector API</a> and the on-device <a href="https://github.com/w3ctag/design-reviews/issues/1093">Prompt/Summarizer/Writer/Rewriter APIs</a>.</p>
    <h3 class="heading settled" data-level="5.1" id="exclusions-and-boundary-cases"><span class="secno">5.1. </span><span class="content">Exclusions and boundary cases</span><a class="self-link" href="#exclusions-and-boundary-cases"></a></h3>
    <h4 class="heading settled" data-level="5.1.1" id="not-guacs"><span class="secno">5.1.1. </span><span class="content">Not GUACs</span><a class="self-link" href="#not-guacs"></a></h4>
    <ul>
     <li data-md>
-     <p><strong>Pure OS/hardware API bindings</strong>: Web APIs over an OS subsystem or device (Bluetooth, USB, sensors, clipboard, platform authenticator, geolocation) with no discrete artifact delivered to the device. <em>(Fails the precondition — a binding, not a component.)</em></p>
+     <p><strong>Pure OS/hardware API bindings</strong>: Web APIs over an OS subsystem or device (Bluetooth, USB, sensors, clipboard, platform authenticator, geolocation) with no discrete artifact delivered to the device.
+<em>(Fails the precondition, a binding, not a component.)</em></p>
     <li data-md>
-     <p><strong>Purely remote/cloud services</strong>: a server-side model or endpoint the browser merely calls (e.g. a cloud grammar checker). <em>(Fails the precondition — nothing is delivered to or managed on the device.)</em></p>
+     <p><strong>Purely remote/cloud services</strong>: a server-side model or endpoint the browser merely calls (e.g. a cloud grammar checker).
+<em>(Fails the precondition, nothing is delivered to or managed on the device.)</em></p>
     <li data-md>
-     <p><strong>Per-user data</strong>: the autofill store, saved credentials, history. <em>(Fails the precondition — user data, not a shared delivered component.)</em></p>
+     <p><strong>Per-user data</strong>: the autofill store, saved credentials, history.
+<em>(Fails the precondition, user data, not a shared delivered component.)</em></p>
     <li data-md>
-     <p><strong>Per-site scripts and service-worker assets</strong>: provided by a Web origin. <em>(Fails the precondition — origin-provided, not UA/OS-managed.)</em></p>
+     <p><strong>Per-site scripts and service-worker assets</strong>: provided by a Web origin.
+<em>(Fails the precondition, origin-provided, not UA/OS-managed.)</em></p>
     <li data-md>
-     <p><strong>Built-in / lockstep-updated features</strong>: updated only with the browser binary. <em>(Meets the precondition but fails G1.)</em></p>
+     <p><strong>Built-in / lockstep-updated features</strong>: updated only with the browser binary.
+<em>(Meets the precondition but fails G1.)</em></p>
     <li data-md>
-     <p><strong>A single feature’s private module</strong>: a delivered component used by only one feature and unreachable by origins. <em>(Meets the precondition but fails G2.)</em></p>
+     <p><strong>A single feature’s private module</strong>: a delivered component used by only one feature and unreachable by origins.
+<em>(Meets the precondition but fails G2.)</em></p>
    </ul>
    <h4 class="heading settled" data-level="5.1.2" id="boundary-cases"><span class="secno">5.1.2. </span><span class="content">Boundary cases</span><a class="self-link" href="#boundary-cases"></a></h4>
-   <p>Several things sit near the edge and are useful precisely because they test the definition: browser <strong>Safe Browsing / safe-site</strong> data (shared, updated out of band, not Web-exposed, yet able to block whole domains); the <strong>root certificate store</strong> a browser now ships and updates itself; <strong>protocol handlers</strong>; built-in <strong>voice or search integration</strong>. Whether each is a GUAC depends on which property above one treats as decisive. The Finding’s position is that the guidance below applies <strong>in proportion</strong> to how many properties hold, rather than turning on a single yes/no label.</p>
+   <p>Several things sit near the edge and are useful precisely because they test the definition: browser <strong>Safe Browsing / safe-site</strong> data (shared, updated out of band, not Web-exposed, yet able to block whole domains);
+the <strong>root certificate store</strong> a browser now ships and updates itself; <strong>protocol handlers</strong>; built-in <strong>voice or search integration</strong>. 
+Whether each is a GUAC depends on which property above one treats as decisive.
+The Finding’s position is that the guidance below applies <strong>in proportion</strong> to how many properties hold, rather than turning on a single yes/no label.</p>
    <h3 class="heading settled" data-level="5.2" id="tiers"><span class="secno">5.2. </span><span class="content">Tiers: web-exposed vs internal-only</span><a class="self-link" href="#tiers"></a></h3>
-   <p>Once the precondition, G1, and G2 all hold, the resource <strong>is</strong> a GUAC. A single classifier then decides <strong>how much of this Finding applies</strong>, it does <strong>not</strong> decide GUAC-or-not:</p>
+   <p>Once the precondition, G1, and G2 all hold, the resource <strong>is</strong> a GUAC.
+A single classifier then decides <strong>how much of this Finding applies</strong>, it does <strong>not</strong> decide GUAC-or-not:</p>
    <ul>
     <li data-md>
-     <p><strong>Web-exposed GUAC</strong>: Web content can invoke it or observe its effects (directly or via timing). <strong>Apply the Finding in full</strong>, including the origin-isolation, fingerprinting, local/remote, and user-control guidance.</p>
+     <p><strong>Web-exposed GUAC</strong>: Web content can invoke it or observe its effects (directly or via timing).
+<strong>Apply the Finding in full</strong>, including the origin-isolation, fingerprinting, local/remote, and user-control guidance.</p>
     <li data-md>
-     <p><strong>Internal-only GUAC</strong>: used by the user agent itself and never reachable or observable by Web content (for example, a root certificate store, a tracker/ad blocklist, Safe Browsing data). Only the <strong>cross-origin</strong> principles are irrelevant (origin isolation (<a href="#preserve-the-origin-based-security-model">§ 8.1 Preserve the origin-based security model</a>), fingerprinting (<a href="#origin-bound-but-not-perfectly-invisible">§ 8.2 Origin-bound, but not perfectly invisible</a>), and the observable-state parts of <a href="#constrain-persistent-global-state">§ 8.9 Constrain persistent global state</a>) because no Web content can observe it. <strong>Everything else still applies</strong>: provenance and supply-chain integrity, secure update and lifecycle, local-vs-remote and consent (a blocklist that performs real-time server lookups is exactly this case), decentralized distribution, and user transparency and control.</p>
+     <p><strong>Internal-only GUAC</strong>: used by the user agent itself and never reachable or observable by Web content (for example, a root certificate store, a tracker/ad blocklist, Safe Browsing data).
+Only the <strong>cross-origin</strong> principles are irrelevant (origin isolation (<a href="#preserve-the-origin-based-security-model">§ 8.1 Preserve the origin-based security model</a>), fingerprinting (<a href="#origin-bound-but-not-perfectly-invisible">§ 8.2 Origin-bound, but not perfectly invisible</a>), 
+and the observable-state parts of <a href="#constrain-persistent-global-state">§ 8.9 Constrain persistent global state</a>) because no Web content can observe it. 
+<strong>Everything else still applies</strong>: provenance and supply-chain integrity, secure update and lifecycle, local-vs-remote and consent (a blocklist that performs real-time server lookups is exactly this case), 
+decentralized distribution, and user transparency and control.</p>
    </ul>
    <h3 class="heading settled" data-level="5.3" id="primary-guidance"><span class="secno">5.3. </span><span class="content">The primary guidance: design around the capability, not the component</span><a class="self-link" href="#primary-guidance"></a></h3>
+   <p><strong>Applies to:</strong> <a data-link-type="dfn" href="#specification-authors" id="ref-for-specification-authors②">specification authors</a>.</p>
    <p>The single most important point on this finding is architectural:</p>
    <div class="note" role="note">
-<strong>Design the Web-exposed capability around what the user can do, not around the component that implements it. Treat the component as an implementation detail.</strong> <a data-link-type="dfn" href="#specification-authors" id="ref-for-specification-authors①">specification authors</a>
+<strong>Design the Web-exposed capability around what the user can do, not around the component that implements it.
+Treat the component as an implementation detail.</strong>
+
 </div>
-   <p>A software component should usually be hidden "under the hood" as an implementation detail. For example, different browsers already use different codecs and a good capability API does not leak which one. A key challenge is that this is very hard to fix later. If you do not design a feature to allow for component swapping from the very beginning, other parts of the system will build dependencies on those specific parts. Removing them later becomes highly complex and painful.</p>
-   <p>The takeaway is to design for component substitution up front. This aligns with the platform’s existing preference for independent, capability-focused designs, especially in cases where developers are highly tempted to expose the underlying components.</p>
+   <p>A software component should usually be hidden "under the hood" as an implementation detail.
+For example, different browsers already use different codecs and a good capability API does not leak which one.
+A key challenge is that this is very hard to fix later. 
+If you do not design a feature to allow for component swapping from the very beginning, other parts of the system will build dependencies on those specific parts. 
+Removing them later becomes highly complex and painful.</p>
+   <p>The takeaway is to design for component substitution up front.
+This aligns with the platform’s existing preference for independent, capability-focused designs, especially in cases where developers are highly tempted to expose the underlying components.</p>
    <h2 class="heading settled" data-level="6" id="architectural-and-trust-models"><span class="secno">6. </span><span class="content">Architectural and trust models</span><a class="self-link" href="#architectural-and-trust-models"></a></h2>
    <h3 class="heading settled" data-level="6.1" id="management-models"><span class="secno">6.1. </span><span class="content">Management models</span><a class="self-link" href="#management-models"></a></h3>
+   <p><strong>Applies to:</strong> <a data-link-type="dfn" href="#user-agents" id="ref-for-user-agents②">user agents</a>.</p>
    <p>GUACs operate under two management models that differ in who controls the lifecycle and who owns threat mitigation:</p>
    <ol>
     <li data-md>
-     <p><strong>OS-provided components</strong> are hosted and managed by the operating system (for example, hardware-accelerated codecs, OS speech services). The user agent gates API access and controls input/output but does not manage versioning, updates, or threat mitigation; those guarantees depend on the OS.</p>
+     <p><strong>OS-provided components</strong> are hosted and managed by the operating system (for example, hardware-accelerated codecs, OS speech services).
+The user agent gates API access and controls input/output but does not manage versioning, updates, or threat mitigation; those guarantees depend on the OS.</p>
     <li data-md>
      <p><strong>UA-managed components</strong> are downloaded, stored, and executed by the user agent, which enforces transport and integrity protection, versioning, isolation, and threat modelling end to end.</p>
    </ol>
@@ -872,8 +945,9 @@ dfn > a.self-link::before      { content: "#"; }
       <td>High (on the UA)
       <td>Full UA control
    </table>
-   <p>Regardless of model, user agents <strong>SHOULD</strong> apply consistent input/output sanitization, access control, and origin-scoping at the API boundary, so that GUAC behaviour observable to Web content is as uniform as practical. <a data-link-type="dfn" href="#user-agents" id="ref-for-user-agents②">user agents</a></p>
+   <p>Regardless of model, user agents <strong>SHOULD</strong> apply consistent input/output sanitization, access control, and origin-scoping at the API boundary, so that GUAC behaviour observable to Web content is as uniform as practical.</p>
    <h3 class="heading settled" data-level="6.2" id="execution-environments"><span class="secno">6.2. </span><span class="content">Execution environments</span><a class="self-link" href="#execution-environments"></a></h3>
+   <p><strong>Applies to:</strong> <a data-link-type="dfn" href="#user-agents" id="ref-for-user-agents③">user agents</a>.</p>
    <p>GUACs may run in either of two environments:</p>
    <ol>
     <li data-md>
@@ -881,9 +955,10 @@ dfn > a.self-link::before      { content: "#"; }
     <li data-md>
      <p><strong>Normal environments</strong> run within standard process boundaries and rely on UA-enforced sandboxing (process isolation, namespace segregation).</p>
    </ol>
-   <p>Regardless of environment, user agents <strong>SHOULD</strong> enforce the same input/output sanitization and access controls, so component behaviour is predictable irrespective of hardware. <a data-link-type="dfn" href="#user-agents" id="ref-for-user-agents③">user agents</a></p>
+   <p>Regardless of environment, user agents <strong>SHOULD</strong> enforce the same input/output sanitization and access controls, so component behaviour is predictable irrespective of hardware.</p>
    <h3 class="heading settled" data-level="6.3" id="trust-boundary-and-data-flow"><span class="secno">6.3. </span><span class="content">Trust boundary and data flow</span><a class="self-link" href="#trust-boundary-and-data-flow"></a></h3>
-   <p>Enforcement concentrates at a single <strong>global component API gate</strong> and at input sanitization, so that one policy applies whether a component is OS-provided or UA-managed. The default is that everything runs within the device boundary; off-device processing is the user-controlled exception of <a href="#local-by-default-remote-by-consent">§ 8.4 Local by default, remote by consent and not forced by the site</a>.</p>
+   <p>Enforcement concentrates at a single <strong>global component API gate</strong> and at input sanitization, so that one policy applies whether a component is OS-provided or UA-managed.
+The default is that everything runs within the device boundary; off-device processing is the user-controlled exception of <a href="#local-by-default-remote-by-consent">§ 8.4 Local by default, remote by consent and not forced by the site</a>.</p>
    <figure id="fig-trust-boundary">
     <figcaption id="fig-caption">Trust boundary and data flow for Global UA Components.</figcaption>
     <svg aria-describedby="fig-description" aria-labelledby="fig-caption" role="img" viewBox="15 15 650 440" width="100%" xmlns="http://www.w3.org/2000/svg">
@@ -921,180 +996,269 @@ dfn > a.self-link::before      { content: "#"; }
     <details>
      <summary>Description of Figure 1</summary>
      <div id="fig-description">
-      <p>Inside the device boundary (which forms the user-agent trusted computing base) two classes of trusted components reside: (1) OS-provided GUACs (such as hardware codecs), and (2) UA-managed GUACs (such as on-device models).</p>
-      <p>Both components send their data flow into a single Global Component API Gate. This gate enforces policy (integrity, isolation, origin-scoping, and input/output sanitization).</p>
-      <p>The gate then communicates bi-directionally across the trust boundary with untrusted web origins (Origin A and Origin B) using origin-scoped I/O, where component availability is queryable.</p>
+      <p>Inside the device boundary (which forms the user-agent trusted computing base) two classes of trusted components reside: (1) OS-provided GUACs (such as hardware codecs), 
+      and (2) UA-managed GUACs (such as on-device models).</p>
+      <p>Both components send their data flow into a single Global Component API Gate.
+      This gate enforces policy (integrity, isolation, origin-scoping, 
+      and input/output sanitization).</p>
+      <p>The gate then communicates bi-directionally across the trust boundary with untrusted web origins (Origin A and Origin B) 
+      using origin-scoped I/O, where component availability is queryable.</p>
      </div>
     </details>
    </figure>
    <h2 class="heading settled" data-level="7" id="privacy-threat-model"><span class="secno">7. </span><span class="content">Privacy threat model</span><a class="self-link" href="#privacy-threat-model"></a></h2>
+   <p><strong>Applies to:</strong> <a data-link-type="dfn" href="#specification-authors" id="ref-for-specification-authors③">specification authors</a>.</p>
    <p><em>Non-normative; establishes the actors and threats referenced by the guidance.</em></p>
-   <p>Because GUACs are shared, persistent, and locally executed, they create privacy risks distinct from ordinary origin-scoped features. A GUAC specification <strong>SHOULD</strong> analyse its component against the actors, assets, and threats below and record the analysis in its privacy considerations. <a data-link-type="dfn" href="#specification-authors" id="ref-for-specification-authors②">specification authors</a></p>
-   <p><strong>Actors:</strong> a curious/hostile origin; colluding origins; a network/on-path observer of downloads; a distribution provider; a local adversary attempting model extraction.</p>
-   <p><strong>Assets:</strong> the user’s identity and cross-context unlinkability; the contents processed locally; which capabilities/components a user has; user agency.</p>
+   <p>Because GUACs are shared, persistent, and locally executed, they create privacy risks distinct from ordinary origin-scoped features.
+A GUAC specification <strong>SHOULD</strong> analyse its component against the actors, assets, 
+and threats below and record the analysis in its privacy considerations.</p>
+   <p><strong>Actors:</strong> a curious/hostile origin; colluding origins; a network/on-path observer of downloads; a distribution provider;
+a local adversary attempting model extraction.</p>
+   <p><strong>Assets:</strong> the user’s identity and cross-context unlinkability; the contents processed locally;
+which capabilities/components a user has; user agency.</p>
    <table class="data">
     <thead>
      <tr>
-      <th>#
-      <th>Threat
-      <th>Mechanism
-      <th>Addressed in
+      <th scope="col">Threat
+      <th scope="col">Mechanism
+      <th scope="col">Addressed in
     <tbody>
-     <tr>
-      <td><strong>T1</strong>
-      <td><strong>Installed-set fingerprinting</strong>
+     <tr id="threat-installed-set-fingerprinting">
+      <th scope="row">Installed-set fingerprinting
       <td>presence/absence/version of components adds entropy
       <td><a href="#origin-bound-but-not-perfectly-invisible">§ 8.2 Origin-bound, but not perfectly invisible</a>
-     <tr>
-      <td><strong>T2</strong>
-      <td><strong>Warm-vs-cold timing (shared-component side channel)</strong>
+     <tr id="threat-warm-vs-cold-timing">
+      <th scope="row">Warm-vs-cold timing (shared-component side channel)
       <td>a component "warm" from another origin’s use leaks that activity via timing
       <td><a href="#preserve-the-origin-based-security-model">§ 8.1 Preserve the origin-based security model</a>
-     <tr>
-      <td><strong>T3</strong>
-      <td><strong>Update-cadence correlation</strong>
+     <tr id="threat-update-cadence-correlation">
+      <th scope="row">Update-cadence correlation
       <td>update timing/version acts as a rotating identifier
       <td><a href="#clear-lifecycle-and-update-semantics">§ 8.10 Clear lifecycle and update semantics</a>
-     <tr>
-      <td><strong>T4</strong>
-      <td><strong>Distribution-time disclosure</strong>
+     <tr id="threat-distribution-time-disclosure">
+      <th scope="row">Distribution-time disclosure
       <td>acquiring a component reveals user intent to a provider/network
       <td><a href="#avoid-centralized-control-points">§ 8.11 Avoid centralized control points</a>
-     <tr>
-      <td><strong>T5</strong>
-      <td><strong>Local-inference leakage</strong>
+     <tr id="threat-local-inference-leakage">
+      <th scope="row">Local-inference leakage
       <td>a model memorises or reconstructs sensitive inputs; outputs enable inference
       <td><a href="#machine-learning-components">§ 9 Machine learning components</a>
-     <tr>
-      <td><strong>T6</strong>
-      <td><strong>Cross-origin state via adaptation</strong>
+     <tr id="threat-cross-origin-state-via-adaptation">
+      <th scope="row">Cross-origin state via adaptation
       <td>on-device adaptation lets one origin influence behaviour seen by another
       <td><a href="#bounded-and-non-observable-state">§ 9.2 Bounded and non-observable state</a>
-     <tr>
-      <td><strong>T7</strong>
-      <td><strong>Supply-chain compromise</strong>
+     <tr id="threat-supply-chain-compromise">
+      <th scope="row">Supply-chain compromise
       <td>a tampered component enters the trusted computing base
       <td><a href="#strong-security-boundaries">§ 8.8 Strong security boundaries, and safely relying on shared components</a>
    </table>
-   <p>A proposal most needs to address at least these four threats up front: <strong>T1, T2, T4, and T5</strong>. T2 and T4 are the ones most often overlooked, precisely because a GUAC is shared by construction: its warm state and its very acquisition are cross-origin observables.</p>
+   <p>A proposal most needs to address at least these four threats up front: **<a href="#threat-installed-set-fingerprinting">installed-set fingerprinting</a>, <a href="#threat-warm-vs-cold-timing">warm-vs-cold timing</a>,
+<a href="#threat-distribution-time-disclosure">distribution-time disclosure</a>, and <a href="#threat-local-inference-leakage">local-inference leakage</a>**. 
+<a href="#threat-warm-vs-cold-timing">Warm-vs-cold timing</a> and <a href="#threat-distribution-time-disclosure">distribution-time disclosure</a> are the ones most often overlooked, precisely because a GUAC is shared by construction: 
+its warm state and its very acquisition are cross-origin observables.</p>
    <h2 class="heading settled" data-level="8" id="the-finding-architectural-guidance"><span class="secno">8. </span><span class="content">Architectural Guidelines</span><a class="self-link" href="#the-finding-architectural-guidance"></a></h2>
    <p>*Each item states its intended strength and audience; see <a href="#how-to-read-this-document">§ 1 How to Read This Document</a>.*</p>
    <h3 class="heading settled" data-level="8.1" id="preserve-the-origin-based-security-model"><span class="secno">8.1. </span><span class="content">Preserve the origin-based security model</span><a class="self-link" href="#preserve-the-origin-based-security-model"></a></h3>
-   <p>GUACs <strong>SHOULD NOT</strong> introduce ambient authority or shared mutable state observable across origins. <a data-link-type="dfn" href="#specification-authors" id="ref-for-specification-authors③">specification authors</a> <a data-link-type="dfn" href="#user-agents" id="ref-for-user-agents④">user agents</a> In particular, GUAC use <strong>SHOULD NOT</strong> create implicit cross-origin channels, including warm-vs-cold load timing (threat T2), and state derived from one origin <strong>SHOULD NOT</strong> be observable by another.</p>
+   <p><strong>Applies to:</strong> <a data-link-type="dfn" href="#specification-authors" id="ref-for-specification-authors④">specification authors</a> and <a data-link-type="dfn" href="#user-agents" id="ref-for-user-agents④">user agents</a>.</p>
+   <p>GUACs <strong>SHOULD NOT</strong> introduce ambient authority or shared mutable state observable across origins.
+In particular, GUAC use <strong>SHOULD NOT</strong> create implicit cross-origin channels, 
+including warm-vs-cold load timing (threat <a href="#threat-warm-vs-cold-timing">warm-vs-cold timing</a>), and state derived from one origin <strong>SHOULD NOT</strong> be observable by another.</p>
    <h3 class="heading settled" data-level="8.2" id="origin-bound-but-not-perfectly-invisible"><span class="secno">8.2. </span><span class="content">Origin-bound, but not perfectly invisible</span><a class="self-link" href="#origin-bound-but-not-perfectly-invisible"></a></h3>
-   <p>Effects and derived state exposed to Web content <strong>SHOULD</strong> be scoped to the origin that caused them. <a data-link-type="dfn" href="#specification-authors" id="ref-for-specification-authors④">specification authors</a> <a data-link-type="dfn" href="#user-agents" id="ref-for-user-agents⑤">user agents</a> A stricter claim that <em>nothing</em> about the component is observable is neither achievable nor desirable:</p>
+   <p><strong>Applies to:</strong> <a data-link-type="dfn" href="#specification-authors" id="ref-for-specification-authors⑤">specification authors</a> and <a data-link-type="dfn" href="#user-agents" id="ref-for-user-agents⑤">user agents</a>.</p>
+   <p>Effects and derived state exposed to Web content <strong>SHOULD</strong> be scoped to the origin that caused them.
+A stricter claim that <em>nothing</em> about the component is observable is neither achievable nor desirable:</p>
    <ul>
     <li data-md>
      <p>whether a component is present/downloaded is <strong>implicitly observable</strong> the moment it affects a return value or timing; and</p>
     <li data-md>
-     <p>sites often need to <strong>query availability explicitly</strong> to give a reasonable experience. A "read this to me" button is useless if the first click stalls for minutes while a component downloads; the site needs enough to show progress or a fallback.</p>
+     <p>sites often need to <strong>query availability explicitly</strong> to give a reasonable experience.
+A "read this to me" button is useless if the first click stalls for minutes while a component downloads; 
+the site needs enough to show progress or a fallback.</p>
    </ul>
-   <p>Scope cross-origin <em>effects</em> to nothing, but treat <strong>availability/readiness as a designed, minimised, first-class part of the API</strong> <a data-link-type="dfn" href="#specification-authors" id="ref-for-specification-authors⑤">specification authors</a> rather than pretending it is hidden. Keep that surface <strong>coarse</strong> (threat T1): expose readiness, not fine-grained identity (exact versions, precise timing).</p>
+   <p><strong>Applies to:</strong> <a data-link-type="dfn" href="#specification-authors" id="ref-for-specification-authors⑥">specification authors</a>.</p>
+   <p>Scope cross-origin <em>effects</em> to nothing, but treat <strong>availability/readiness as a designed,
+minimised, first-class part of the API</strong> rather than pretending it is hidden. 
+Keep that surface <strong>coarse</strong> (threat <a href="#threat-installed-set-fingerprinting">installed-set fingerprinting</a>): expose readiness, not fine-grained identity (exact versions, precise timing).</p>
    <h3 class="heading settled" data-level="8.3" id="device-bound-by-default"><span class="secno">8.3. </span><span class="content">Device-bound by default</span><a class="self-link" href="#device-bound-by-default"></a></h3>
-   <p>Processing and any state a component derives <strong>SHOULD</strong> stay on the user’s device <strong>by default</strong>, with the device boundary as the trust boundary. <a data-link-type="dfn" href="#user-agents" id="ref-for-user-agents⑥">user agents</a> <a data-link-type="dfn" href="#specification-authors" id="ref-for-specification-authors⑥">specification authors</a> This is the property that most distinguishes a well-designed on-device capability from sending user data to a server (threat T5).</p>
+   <p><strong>Applies to:</strong> <a data-link-type="dfn" href="#specification-authors" id="ref-for-specification-authors⑦">specification authors</a> and <a data-link-type="dfn" href="#user-agents" id="ref-for-user-agents⑥">user agents</a>.</p>
+   <p>Processing and any state a component derives <strong>SHOULD</strong> stay on the user’s device <strong>by default</strong>,
+with the device boundary as the trust boundary.</p>
+   <p>This is the property that most distinguishes a well-designed on-device capability from sending user data to a server (threat <a href="#threat-local-inference-leakage">local-inference leakage</a>).</p>
    <p>This is <strong>not</strong> an absolute rule:</p>
    <ul>
     <li data-md>
-     <p>a user may legitimately <strong>choose a remote service provider</strong> or accept a remote data controller to obtain a capability, or to obtain it for free; and</p>
+     <p>a user may legitimately <strong>choose a remote service provider</strong> or accept a remote data controller to obtain a capability,
+or to obtain it for free; and</p>
     <li data-md>
      <p>some user agents are, by design, <strong>streaming/thin clients</strong> that execute much of their work off the local device.</p>
    </ul>
-   <p><strong>Default to on-device; permit off-device processing only as a user-visible, user-controllable choice</strong> (<a href="#local-by-default-remote-by-consent">§ 8.4 Local by default, remote by consent and not forced by the site</a>); never let remote interaction become a silent path for moving user data off the device.</p>
+   <p><strong>Default to on-device; permit off-device processing only as a user-visible, user-controllable choice</strong> (<a href="#local-by-default-remote-by-consent">§ 8.4 Local by default, remote by consent and not forced by the site</a>);
+never let remote interaction become a silent path for moving user data off the device.</p>
    <h3 class="heading settled" data-level="8.4" id="local-by-default-remote-by-consent"><span class="secno">8.4. </span><span class="content">Local by default, remote by consent and not forced by the site</span><a class="self-link" href="#local-by-default-remote-by-consent"></a></h3>
    <p>Building on <a href="#device-bound-by-default">§ 8.3 Device-bound by default</a>:</p>
    <ul>
     <li data-md>
-     <p>Execution <strong>SHOULD</strong> default to on-device. <a data-link-type="dfn" href="#user-agents" id="ref-for-user-agents⑦">user agents</a></p>
+     <p><strong>Applies to:</strong> <a data-link-type="dfn" href="#user-agents" id="ref-for-user-agents⑦">user agents</a>.
+Execution <strong>SHOULD</strong> default to on-device.</p>
     <li data-md>
-     <p>Any routing of data to remote/off-device compute <strong>SHOULD</strong> be a user choice: opt-in and informed. Consent <strong>MAY</strong> be given <strong>up front</strong> (a setting or one-time grant) rather than on every call. <a data-link-type="dfn" href="#user-agents" id="ref-for-user-agents⑧">user agents</a></p>
+     <p><strong>Applies to:</strong> <a data-link-type="dfn" href="#user-agents" id="ref-for-user-agents⑧">user agents</a>.
+Any routing of data to remote/off-device compute <strong>SHOULD</strong> be a user choice: opt-in and informed. 
+Consent <strong>MAY</strong> be given <strong>up front</strong> (a setting or one-time grant) rather than on every call.</p>
     <li data-md>
-     <p>A site <strong>SHOULD NOT</strong> be able to <strong>force</strong> remote processing on the user, and common usage (calling the API with one ordinary set of options) <strong>SHOULD NOT</strong> reveal whether local or remote was used. <a data-link-type="dfn" href="#specification-authors" id="ref-for-specification-authors⑦">specification authors</a> <a data-link-type="dfn" href="#user-agents" id="ref-for-user-agents⑨">user agents</a></p>
+     <p><strong>Applies to:</strong> <a data-link-type="dfn" href="#specification-authors" id="ref-for-specification-authors⑧">specification authors</a> and <a data-link-type="dfn" href="#user-agents" id="ref-for-user-agents⑨">user agents</a>.
+A site <strong>SHOULD NOT</strong> be able to <strong>force</strong> remote processing on the user, and common usage (calling the API with one ordinary set of options) 
+<strong>SHOULD NOT</strong> reveal whether local or remote was used.</p>
     <li data-md>
-     <p><strong>Perfect secrecy from the site is not achievable</strong>, and a site may have a legitimate interest: a site handling confidential data may wish to <strong>decline</strong> a mode that would expose that data to a remote data controller (for example, one that trains on it) and to explain why. Designs <strong>SHOULD</strong> let the user control the local/remote choice <strong>and</strong> let a site express a preference to avoid remote for its own data — without letting either override the user’s ultimate control. <a data-link-type="dfn" href="#specification-authors" id="ref-for-specification-authors⑧">specification authors</a> <a data-link-type="dfn" href="#user-agents" id="ref-for-user-agents①⓪">user agents</a></p>
+     <p><strong>Applies to:</strong> <a data-link-type="dfn" href="#specification-authors" id="ref-for-specification-authors⑨">specification authors</a> and <a data-link-type="dfn" href="#user-agents" id="ref-for-user-agents①⓪">user agents</a>.
+<strong>Perfect secrecy from the site is not achievable</strong>, and a site may have a legitimate interest: 
+a site handling confidential data may wish to <strong>decline</strong> a mode that would expose that data to a remote data controller 
+(for example, one that trains on it) and to explain why. 
+Designs <strong>SHOULD</strong> let the user control the local/remote choice <strong>and</strong> 
+let a site express a preference to avoid remote for its own data,
+without letting either override the user’s ultimate control.</p>
    </ul>
    <h3 class="heading settled" data-level="8.5" id="user-agency-and-transparency"><span class="secno">8.5. </span><span class="content">User agency and transparency</span><a class="self-link" href="#user-agency-and-transparency"></a></h3>
-   <p>Users <strong>SHOULD</strong> be able to see which components are in use, control whether anything runs remotely, and manage storage, updates, and removal. <a data-link-type="dfn" href="#user-agents" id="ref-for-user-agents①①">user agents</a> Installation and updates <strong>SHOULD NOT</strong> violate reasonable expectations about control, storage, or network usage (for example, large downloads on a metered connection). This user-facing control is generally <strong>not script- or developer-observable</strong>. It belongs to the user and the user agent, not the page, consistent with <a href="#origin-bound-but-not-perfectly-invisible">§ 8.2 Origin-bound, but not perfectly invisible</a>.</p>
+   <p><strong>Applies to:</strong> <a data-link-type="dfn" href="#user-agents" id="ref-for-user-agents①①">user agents</a>.</p>
+   <p>Users <strong>SHOULD</strong> be able to see which components are in use, control whether anything runs remotely, and manage storage, updates, and removal.</p>
+   <p>Installation and updates <strong>SHOULD NOT</strong> violate reasonable expectations about control, storage, or network usage (for example, large downloads on a metered connection).
+This user-facing control is generally <strong>not script- or developer-observable</strong>.
+It belongs to the user and the user agent, not the page, consistent with <a href="#origin-bound-but-not-perfectly-invisible">§ 8.2 Origin-bound, but not perfectly invisible</a>.</p>
    <h3 class="heading settled" data-level="8.6" id="decouple-the-api-contract"><span class="secno">8.6. </span><span class="content">Decouple the API contract from component implementations</span><a class="self-link" href="#decouple-the-api-contract"></a></h3>
-   <p>Web-exposed APIs <strong>SHOULD</strong> be defined independently of any specific GUAC implementation (see <a href="#primary-guidance">§ 5.3 The primary guidance: design around the capability, not the component</a>): describe behaviour in terms of abstract capabilities, avoid requiring a specific vendor component, and permit multiple conforming implementations. <a data-link-type="dfn" href="#specification-authors" id="ref-for-specification-authors⑨">specification authors</a></p>
+   <p><strong>Applies to:</strong> <a data-link-type="dfn" href="#specification-authors" id="ref-for-specification-authors①⓪">specification authors</a>.</p>
+   <p>Web-exposed APIs <strong>SHOULD</strong> be defined independently of any specific GUAC implementation (see <a href="#primary-guidance">§ 5.3 The primary guidance: design around the capability, not the component</a>): describe behaviour in terms of abstract capabilities, avoid requiring a specific vendor component, and permit multiple conforming implementations.</p>
    <h3 class="heading settled" data-level="8.7" id="support-progressive-enhancement"><span class="secno">8.7. </span><span class="content">Support progressive enhancement</span><a class="self-link" href="#support-progressive-enhancement"></a></h3>
-   <p>Specifications <strong>SHOULD</strong> define fallback behaviour when a component is unavailable, and capability-detection that exposes only what is needed for UX (<a href="#origin-bound-but-not-perfectly-invisible">§ 8.2 Origin-bound, but not perfectly invisible</a>) without excessive fingerprinting risk. <a data-link-type="dfn" href="#specification-authors" id="ref-for-specification-authors①⓪">specification authors</a> GUACs <strong>SHOULD</strong> be optional enhancements, not required dependencies.</p>
+   <p><strong>Applies to:</strong> <a data-link-type="dfn" href="#specification-authors" id="ref-for-specification-authors①①">specification authors</a>.</p>
+   <p>Specifications <strong>SHOULD</strong> define fallback behaviour when a component is unavailable, and capability-detection that exposes only what is needed for UX (<a href="#origin-bound-but-not-perfectly-invisible">§ 8.2 Origin-bound, but not perfectly invisible</a>) without excessive fingerprinting risk.</p>
+   <p>GUACs <strong>SHOULD</strong> be optional enhancements, not required dependencies.</p>
    <h3 class="heading settled" data-level="8.8" id="strong-security-boundaries"><span class="secno">8.8. </span><span class="content">Strong security boundaries, and safely relying on shared components</span><a class="self-link" href="#strong-security-boundaries"></a></h3>
-   <p>A GUAC is an executable/interpretable artifact the user agent relies on, so it is part of the user agent’s trusted computing base. Implementations <strong>SHOULD</strong> ensure integrity and authenticity verification, secure update channels with rollback protection, and execution within appropriate isolation. <a data-link-type="dfn" href="#user-agents" id="ref-for-user-agents①②">user agents</a> <a data-link-type="dfn" href="#distribution-providers" id="ref-for-distribution-providers②">distribution providers</a> Because a GUAC is often <strong>shared</strong> across origins, and sometimes with the wider system, designs must be careful about how sharing leaks or is abused:</p>
+   <p><strong>Applies to:</strong> <a data-link-type="dfn" href="#user-agents" id="ref-for-user-agents①②">user agents</a> and <a data-link-type="dfn" href="#distribution-providers" id="ref-for-distribution-providers②">distribution providers</a>.</p>
+   <p>A GUAC is an executable/interpretable artifact the user agent relies on, so it is part of the user agent’s trusted computing base.
+Implementations <strong>SHOULD</strong> ensure integrity and authenticity verification, secure update channels with rollback protection, and execution within appropriate isolation.</p>
+   <p>Because a GUAC is often <strong>shared</strong> across origins, and sometimes with the wider system, designs must be careful about how sharing leaks or is abused:</p>
    <ul>
     <li data-md>
-     <p>a component backed by a <strong>shared system resource</strong> (for example, a GPU used for on-device inference) <strong>SHOULD</strong> guard against cross-context leakage such as memory readback of another context’s buffers; <a data-link-type="dfn" href="#user-agents" id="ref-for-user-agents①③">user agents</a></p>
+     <p><strong>Applies to:</strong> <a data-link-type="dfn" href="#user-agents" id="ref-for-user-agents①③">user agents</a>.
+a component backed by a <strong>shared system resource</strong> (for example, a GPU used for on-device inference) <strong>SHOULD</strong> guard against cross-context leakage such as memory readback of another context’s buffers;</p>
     <li data-md>
-     <p>a component wrapping an <strong>exclusive device</strong> (for example, a microphone or a single speech engine) <strong>SHOULD</strong> arbitrate access so only one consumer holds it at a time. <a data-link-type="dfn" href="#user-agents" id="ref-for-user-agents①④">user agents</a></p>
+     <p><strong>Applies to:</strong> <a data-link-type="dfn" href="#user-agents" id="ref-for-user-agents①④">user agents</a>.
+a component wrapping an <strong>exclusive device</strong> (for example, a microphone or a single speech engine) <strong>SHOULD</strong> arbitrate access so only one consumer holds it at a time.</p>
    </ul>
    <h3 class="heading settled" data-level="8.9" id="constrain-persistent-global-state"><span class="secno">8.9. </span><span class="content">Constrain persistent global state</span><a class="self-link" href="#constrain-persistent-global-state"></a></h3>
-   <p>GUACs introduce persistent, non-origin-scoped state that <strong>SHOULD</strong> be bounded (threats T2, T3, T6): apply storage limits and eviction, avoid exposing component state directly to Web content, and keep lifecycle events from becoming tracking signals. <a data-link-type="dfn" href="#user-agents" id="ref-for-user-agents①⑤">user agents</a> Unbounded, long-lived global state that is influenced by or observable to Web content is <strong>NOT RECOMMENDED</strong>. <a data-link-type="dfn" href="#user-agents" id="ref-for-user-agents①⑥">user agents</a> <a data-link-type="dfn" href="#specification-authors" id="ref-for-specification-authors①①">specification authors</a></p>
+   <p><strong>Applies to:</strong> <a data-link-type="dfn" href="#user-agents" id="ref-for-user-agents①⑤">user agents</a>.</p>
+   <p>GUACs introduce persistent, non-origin-scoped state that <strong>SHOULD</strong> be bounded (threats <a href="#threat-warm-vs-cold-timing">warm-vs-cold timing</a>,
+<a href="#threat-update-cadence-correlation">update-cadence correlation</a>, <a href="#threat-cross-origin-state-via-adaptation">cross-origin state via adaptation</a>): 
+apply storage limits and eviction, avoid exposing component state directly to Web content, and keep lifecycle events from becoming tracking signals.</p>
+   <p><strong>Applies to:</strong> <a data-link-type="dfn" href="#specification-authors" id="ref-for-specification-authors①②">specification authors</a> and <a data-link-type="dfn" href="#user-agents" id="ref-for-user-agents①⑥">user agents</a>.</p>
+   <p>Unbounded, long-lived global state that is influenced by or observable to Web content is <strong>NOT RECOMMENDED</strong>.</p>
    <h3 class="heading settled" data-level="8.10" id="clear-lifecycle-and-update-semantics"><span class="secno">8.10. </span><span class="content">Clear lifecycle and update semantics</span><a class="self-link" href="#clear-lifecycle-and-update-semantics"></a></h3>
-   <p>Specifications and user agents <strong>SHOULD</strong> define how components are discovered and installed, how updates are delivered and validated, and how incompatible or deprecated versions are handled (threat T3). <a data-link-type="dfn" href="#specification-authors" id="ref-for-specification-authors①②">specification authors</a> <a data-link-type="dfn" href="#user-agents" id="ref-for-user-agents①⑦">user agents</a> <a data-link-type="dfn" href="#distribution-providers" id="ref-for-distribution-providers③">distribution providers</a> For components with non-deterministic output, specifications <strong>SHOULD</strong> state whether output stability is required for interoperability (<a href="#output-stability-and-interoperability">§ 9.4 Output stability and interoperability</a>).</p>
+   <p><strong>Applies to:</strong> <a data-link-type="dfn" href="#specification-authors" id="ref-for-specification-authors①③">specification authors</a>, <a data-link-type="dfn" href="#user-agents" id="ref-for-user-agents①⑦">user agents</a>, and <a data-link-type="dfn" href="#distribution-providers" id="ref-for-distribution-providers③">distribution providers</a>.</p>
+   <p>Specifications and user agents <strong>SHOULD</strong> define how components are discovered and installed, how updates are delivered and validated, and how incompatible or deprecated versions are handled (threat <a href="#threat-update-cadence-correlation">update-cadence correlation</a>).</p>
+   <p>For components with non-deterministic output, specifications <strong>SHOULD</strong> state whether output stability is required for interoperability (<a href="#output-stability-and-interoperability">§ 9.4 Output stability and interoperability</a>).</p>
    <h3 class="heading settled" data-level="8.11" id="avoid-centralized-control-points"><span class="secno">8.11. </span><span class="content">Avoid centralized control points</span><a class="self-link" href="#avoid-centralized-control-points"></a></h3>
-   <p>GUAC distribution <strong>SHOULD NOT</strong> introduce unnecessary centralization or vendor lock-in. <a data-link-type="dfn" href="#specification-authors" id="ref-for-specification-authors①③">specification authors</a> <a data-link-type="dfn" href="#user-agents" id="ref-for-user-agents①⑧">user agents</a> <a data-link-type="dfn" href="#distribution-providers" id="ref-for-distribution-providers④">distribution providers</a> Prefer designs that do not require a single distribution authority, enable multiple conforming sources, let smaller implementers participate, and ensure that acquiring a component does not force disclosure of user intent to a central party beyond what is strictly necessary (threat T4).</p>
+   <p><strong>Applies to:</strong> <a data-link-type="dfn" href="#specification-authors" id="ref-for-specification-authors①④">specification authors</a>, <a data-link-type="dfn" href="#user-agents" id="ref-for-user-agents①⑧">user agents</a>, and <a data-link-type="dfn" href="#distribution-providers" id="ref-for-distribution-providers④">distribution providers</a>.</p>
+   <p>GUAC distribution <strong>SHOULD NOT</strong> introduce unnecessary centralization or vendor lock-in.</p>
+   <p>Prefer designs that do not require a single distribution authority, enable multiple conforming sources,
+let smaller implementers participate, and ensure that acquiring a component does not force disclosure of user intent to a central party beyond what is strictly necessary (threat <a href="#threat-distribution-time-disclosure">distribution-time disclosure</a>).</p>
    <h2 class="heading settled" data-level="9" id="machine-learning-components"><span class="secno">9. </span><span class="content">Machine learning components</span><a class="self-link" href="#machine-learning-components"></a></h2>
-   <p>ML models used as GUACs have properties (such as non-determinism, data dependence, and potential implicit state) that stress origin isolation, predictability, privacy, and interoperability. ML-based GUACs <strong>SHOULD</strong> be designed conservatively, with <strong>inference-only behaviour as the default</strong>. <a data-link-type="dfn" href="#specification-authors" id="ref-for-specification-authors①④">specification authors</a> <a data-link-type="dfn" href="#user-agents" id="ref-for-user-agents①⑨">user agents</a></p>
+   <p><strong>Applies to:</strong> <a data-link-type="dfn" href="#specification-authors" id="ref-for-specification-authors①⑤">specification authors</a> and <a data-link-type="dfn" href="#user-agents" id="ref-for-user-agents①⑨">user agents</a>.</p>
+   <p>ML models used as GUACs have properties (such as non-determinism, data dependence, and potential implicit state) that stress origin isolation, predictability, privacy, and interoperability.
+ML-based GUACs <strong>SHOULD</strong> be designed conservatively, with <strong>inference-only behaviour as the default</strong>.</p>
    <h3 class="heading settled" data-level="9.1" id="inference-first-design"><span class="secno">9.1. </span><span class="content">Inference-first design</span><a class="self-link" href="#inference-first-design"></a></h3>
-   <p>On-device training, fine-tuning, or personalization is <strong>NOT RECOMMENDED</strong> by default and <strong>SHOULD NOT</strong> be enabled unless a strong use case is demonstrated and the constraints in <a href="#training-and-adaptation-exceptional-case">§ 9.3 Training and adaptation (exceptional case)</a> are met. <a data-link-type="dfn" href="#specification-authors" id="ref-for-specification-authors①⑤">specification authors</a> <a data-link-type="dfn" href="#user-agents" id="ref-for-user-agents②⓪">user agents</a></p>
+   <p><strong>Applies to:</strong> <a data-link-type="dfn" href="#specification-authors" id="ref-for-specification-authors①⑥">specification authors</a> and <a data-link-type="dfn" href="#user-agents" id="ref-for-user-agents②⓪">user agents</a>.</p>
+   <p>On-device training, fine-tuning, or personalization is <strong>NOT RECOMMENDED</strong> by default and <strong>SHOULD NOT</strong> be enabled unless a strong use case is demonstrated and the constraints in <a href="#training-and-adaptation-exceptional-case">§ 9.3 Training and adaptation (exceptional case)</a> are met.</p>
    <h3 class="heading settled" data-level="9.2" id="bounded-and-non-observable-state"><span class="secno">9.2. </span><span class="content">Bounded and non-observable state</span><a class="self-link" href="#bounded-and-non-observable-state"></a></h3>
-   <p>Model state <strong>SHOULD NOT</strong> expose or encode information observable across origins; outputs <strong>SHOULD NOT</strong> reveal previously processed inputs; data derived from one origin <strong>SHOULD NOT</strong> influence behaviour observable by another (threat T6); adaptation or caching <strong>SHOULD</strong> be per-origin-isolated or non-observable. <a data-link-type="dfn" href="#user-agents" id="ref-for-user-agents②①">user agents</a></p>
+   <p><strong>Applies to:</strong> <a data-link-type="dfn" href="#user-agents" id="ref-for-user-agents②①">user agents</a>.</p>
+   <p>Model state <strong>SHOULD NOT</strong> expose or encode information observable across origins; outputs <strong>SHOULD NOT</strong> reveal previously processed inputs;
+data derived from one origin <strong>SHOULD NOT</strong> influence behaviour observable by another (threat <a href="#threat-cross-origin-state-via-adaptation">cross-origin state via adaptation</a>); 
+adaptation or caching <strong>SHOULD</strong> be per-origin-isolated or non-observable.</p>
    <h3 class="heading settled" data-level="9.3" id="training-and-adaptation-exceptional-case"><span class="secno">9.3. </span><span class="content">Training and adaptation (exceptional case)</span><a class="self-link" href="#training-and-adaptation-exceptional-case"></a></h3>
-   <p>Where enabled, on-device training/adaptation <strong>SHOULD</strong> preserve origin isolation, minimise data retention, be explicitly user-controlled (opt-in, resettable, transparent, consistent with <a href="#local-by-default-remote-by-consent">§ 8.4 Local by default, remote by consent and not forced by the site</a>, where any off-device element requires consent), and avoid unbounded output variability. If these cannot be met, training <strong>SHOULD NOT</strong> be supported. <a data-link-type="dfn" href="#user-agents" id="ref-for-user-agents②②">user agents</a> <a data-link-type="dfn" href="#specification-authors" id="ref-for-specification-authors①⑥">specification authors</a></p>
+   <p><strong>Applies to:</strong> <a data-link-type="dfn" href="#specification-authors" id="ref-for-specification-authors①⑦">specification authors</a> and <a data-link-type="dfn" href="#user-agents" id="ref-for-user-agents②②">user agents</a>.</p>
+   <p>Where enabled, on-device training/adaptation <strong>SHOULD</strong> preserve origin isolation, minimise data retention, be explicitly user-controlled (opt-in, resettable, transparent, consistent with <a href="#local-by-default-remote-by-consent">§ 8.4 Local by default, remote by consent and not forced by the site</a>,
+where any off-device element requires consent), and avoid unbounded output variability. 
+If these cannot be met, training <strong>SHOULD NOT</strong> be supported.</p>
    <h3 class="heading settled" data-level="9.4" id="output-stability-and-interoperability"><span class="secno">9.4. </span><span class="content">Output stability and interoperability</span><a class="self-link" href="#output-stability-and-interoperability"></a></h3>
-   <p>Specifications <strong>SHOULD</strong> ensure API behaviour is stable across user agents and over time, that output variability is bounded and does not break application logic, and that implementation differences do not cause incompatible behaviour. <a data-link-type="dfn" href="#specification-authors" id="ref-for-specification-authors①⑦">specification authors</a> A vendor’s exact model output <strong>SHOULD NOT</strong> become part of the Web compatibility surface; sites <strong>SHOULD NOT</strong> come to depend on it.</p>
+   <p><strong>Applies to:</strong> <a data-link-type="dfn" href="#specification-authors" id="ref-for-specification-authors①⑧">specification authors</a>.</p>
+   <p>Specifications <strong>SHOULD</strong> ensure API behaviour is stable across user agents and over time, that output variability is bounded and does not break application logic, and that implementation differences do not cause incompatible behaviour.</p>
+   <p>A vendor’s exact model output <strong>SHOULD NOT</strong> become part of the Web compatibility surface; sites <strong>SHOULD NOT</strong> come to depend on it.</p>
    <h3 class="heading settled" data-level="9.5" id="external-participation-resources-robustness-privacy"><span class="secno">9.5. </span><span class="content">External participation, resources, robustness, and privacy</span><a class="self-link" href="#external-participation-resources-robustness-privacy"></a></h3>
+   <p><strong>Applies to:</strong> <a data-link-type="dfn" href="#user-agents" id="ref-for-user-agents②③">user agents</a>.</p>
    <ul>
     <li data-md>
-     <p><strong>External participation</strong> (for example, federated learning): opt-in and user-controlled; updates leaving the device protected against reconstruction/inference; no mandatory dependency on centralized infrastructure. <a data-link-type="dfn" href="#user-agents" id="ref-for-user-agents②③">user agents</a></p>
+     <p><strong>External participation</strong> (for example, federated learning): opt-in and user-controlled; updates leaving the device protected against reconstruction/inference; no mandatory dependency on centralized infrastructure.</p>
     <li data-md>
-     <p><strong>Resources:</strong> constrain CPU/GPU/memory/power, avoid degrading foreground performance, schedule heavy work appropriately. <a data-link-type="dfn" href="#user-agents" id="ref-for-user-agents②④">user agents</a></p>
+     <p><strong>Resources:</strong> constrain CPU/GPU/memory/power, avoid degrading foreground performance, schedule heavy work appropriately.</p>
     <li data-md>
-     <p><strong>Adversarial robustness:</strong> consider adversarial inputs, model extraction/inversion, and (where training is enabled) data poisoning. <a data-link-type="dfn" href="#user-agents" id="ref-for-user-agents②⑤">user agents</a></p>
+     <p><strong>Adversarial robustness:</strong> consider adversarial inputs, model extraction/inversion, and (where training is enabled) data poisoning.</p>
     <li data-md>
-     <p><strong>Data sensitivity:</strong> minimise retention; prevent memorisation/reconstruction of inputs; ensure outputs cannot infer private data; ensure timing/accuracy variation does not create side channels (threats T5, T2). <a data-link-type="dfn" href="#user-agents" id="ref-for-user-agents②⑥">user agents</a></p>
+     <p><strong>Data sensitivity:</strong> minimise retention; prevent memorisation/reconstruction of inputs; ensure outputs cannot infer private data; ensure timing/accuracy variation does not create side channels
+(threats <a href="#threat-local-inference-leakage">local-inference leakage</a>, <a href="#threat-warm-vs-cold-timing">warm-vs-cold timing</a>).</p>
     <li data-md>
-     <p><strong>User agency:</strong> provide visibility into ML components, allow disabling where feasible, and provide controls to reset learned/adaptive behaviour. <a data-link-type="dfn" href="#user-agents" id="ref-for-user-agents②⑦">user agents</a></p>
+     <p><strong>User agency:</strong> provide visibility into ML components, allow disabling where feasible, and provide controls to reset learned/adaptive behaviour.</p>
    </ul>
    <h2 class="heading settled" data-level="10" id="considerations-interoperability-i18n-accessibility"><span class="secno">10. </span><span class="content">Considerations (interoperability, i18n, accessibility)</span><a class="self-link" href="#considerations-interoperability-i18n-accessibility"></a></h2>
-   <p><strong>Interoperability.</strong> APIs <strong>SHOULD</strong> behave consistently across implementations regardless of the underlying component; differences in model quality <strong>SHOULD NOT</strong> break application logic; test with tolerance where strict determinism is infeasible. <a data-link-type="dfn" href="#specification-authors" id="ref-for-specification-authors①⑧">specification authors</a> <a data-link-type="dfn" href="#user-agents" id="ref-for-user-agents②⑧">user agents</a></p>
-   <p><strong>Internationalization.</strong> Many GUACs are language/locale-bound (translation, speech, OCR). Specifications <strong>SHOULD</strong> avoid privileging a few languages/scripts, define graceful behaviour when no model exists for a user’s language, and ensure locale availability does not become an outsized fingerprint (a rare-language model is highly identifying — a T1 special case). <a data-link-type="dfn" href="#specification-authors" id="ref-for-specification-authors①⑨">specification authors</a></p>
-   <p><strong>Accessibility.</strong> GUACs such as accessibility models should widen, not narrow, equitable access: usable across diverse abilities, conformant with <a data-link-type="biblio" href="#biblio-wcag21" title="Web Content Accessibility Guidelines (WCAG) 2.1">[WCAG21]</a>/<a data-link-type="biblio" href="#biblio-wai-aria-12" title="Accessible Rich Internet Applications (WAI-ARIA) 1.2">[WAI-ARIA-1.2]</a>, consistent across platforms, and user-customizable. Where accessibility and privacy conflict, document the trade-off. <a data-link-type="dfn" href="#specification-authors" id="ref-for-specification-authors②⓪">specification authors</a> <a data-link-type="dfn" href="#user-agents" id="ref-for-user-agents②⑨">user agents</a></p>
+   <p><strong>Interoperability.</strong></p>
+   <p><strong>Applies to:</strong> <a data-link-type="dfn" href="#specification-authors" id="ref-for-specification-authors①⑨">specification authors</a> and <a data-link-type="dfn" href="#user-agents" id="ref-for-user-agents②④">user agents</a>.</p>
+   <p>APIs <strong>SHOULD</strong> behave consistently across implementations regardless of the underlying component; differences in model quality <strong>SHOULD NOT</strong> break application logic; test with tolerance where strict determinism is infeasible.</p>
+   <p><strong>Internationalization.</strong></p>
+   <p><strong>Applies to:</strong> <a data-link-type="dfn" href="#specification-authors" id="ref-for-specification-authors②⓪">specification authors</a>.</p>
+   <p>Many GUACs are language/locale-bound (translation, speech, OCR).
+Specifications <strong>SHOULD</strong> avoid privileging a few languages/scripts, define graceful behaviour when no model exists for a user’s language, and ensure locale availability does not become an outsized fingerprint 
+(a rare-language model is highly identifying — a special case of <a href="#threat-installed-set-fingerprinting">installed-set fingerprinting</a>).</p>
+   <p><strong>Accessibility.</strong></p>
+   <p><strong>Applies to:</strong> <a data-link-type="dfn" href="#specification-authors" id="ref-for-specification-authors②①">specification authors</a> and <a data-link-type="dfn" href="#user-agents" id="ref-for-user-agents②⑤">user agents</a>.</p>
+   <p>GUACs such as accessibility models should widen, not narrow, equitable access: usable across diverse abilities, conformant with <a data-link-type="biblio" href="#biblio-wcag21" title="Web Content Accessibility Guidelines (WCAG) 2.1">[WCAG21]</a>/<a data-link-type="biblio" href="#biblio-wai-aria-12" title="Accessible Rich Internet Applications (WAI-ARIA) 1.2">[WAI-ARIA-1.2]</a>, consistent across platforms, and user-customizable.
+Where accessibility and privacy conflict, document the trade-off.</p>
    <h2 class="heading settled" data-level="11" id="conclusion"><span class="secno">11. </span><span class="content">Conclusion</span><a class="self-link" href="#conclusion"></a></h2>
-   <p>GUACs are a powerful but potentially disruptive addition to the platform. The guidance here aims to let them enhance the platform without fragmenting it: design around the capability rather than the component; keep processing device-bound by default with user-controlled exceptions; keep effects origin-bound while treating availability as an intentional, minimal surface; and keep the user in control. Future specifications that rely on GUACs are expected to address these points explicitly during design and review.</p>
+   <p>GUACs are a powerful but potentially disruptive addition to the platform.
+The guidance here aims to let them enhance the platform without fragmenting it: design around the capability rather than the component; keep processing device-bound by default with user-controlled exceptions; 
+keep effects origin-bound while treating availability as an intentional, minimal surface; and keep the user in control. 
+Future specifications that rely on GUACs are expected to address these points explicitly during design and review.</p>
    <h2 class="heading settled" data-level="12" id="open-questions"><span class="secno">12. </span><span class="content">Open questions</span><a class="self-link" href="#open-questions"></a></h2>
    <ol>
     <li data-md>
-     <p><strong>The name, and whether we need the concept at all.</strong> One view (Cáceres): don’t reify these — treat them as things the OS/browser provides and simply <em>don’t build your API around them</em>. The other (Kardell): naming lets us agree what the class covers, which the boundary cases show we don’t yet. The Finding tries to honour both — guidance first (<a href="#primary-guidance">§ 5.3 The primary guidance: design around the capability, not the component</a>), definition as shared vocabulary. The name ("global"? "updatable"? "separable"?) is unresolved.</p>
+     <p><strong>The name, and whether we need the concept at all.</strong>
+One view (Cáceres): don’t reify these — treat them as things the OS/browser provides and simply <em>don’t build your API around them</em>.
+The other (Kardell): naming lets us agree what the class covers, which the boundary cases show we don’t yet.
+The Finding tries to honour both — guidance first (<a href="#primary-guidance">§ 5.3 The primary guidance: design around the capability, not the component</a>), definition as shared vocabulary. 
+The name ("global"?
+"updatable"?
+"separable"?) is unresolved.</p>
     <li data-md>
      <p><strong>What does "global" add</strong>: shared-across-origins, managed-above-the-origin, or updatable-independently?</p>
     <li data-md>
      <p><strong>Separable vs. updatable</strong>, and how to classify pre-existing-but-updatable subsystems (older speech engines, protocol handlers).</p>
     <li data-md>
-     <p><strong>Boundary cases</strong>: are the root certificate store, Safe Browsing data, and built-in voice/search integration GUACs? The Finding applies guidance proportionally rather than deciding.</p>
+     <p><strong>Boundary cases</strong>: are the root certificate store, Safe Browsing data, and built-in voice/search integration GUACs?
+The Finding applies guidance proportionally rather than deciding.</p>
     <li data-md>
      <p><strong>Device-bound under remote processing</strong> — what does "device-bound" guarantee once remote-backed, and what form must consent take (prompt, gesture, persistent setting)?</p>
     <li data-md>
      <p><strong>Observability vs. uniformity</strong>: how much availability/readiness must be exposed for good UX without becoming a fingerprint or a cross-origin channel?</p>
     <li data-md>
-     <p><strong>Warm-model timing (T2)</strong>: a mitigation that preserves the performance benefit that motivates sharing.</p>
+     <p>**Warm-model timing (<a href="#threat-warm-vs-cold-timing">warm-vs-cold timing</a>)**: a mitigation that preserves the performance benefit that motivates sharing.</p>
     <li data-md>
-     <p><strong>Decentralised distribution (T4)</strong>: multi-source, privacy-preserving distribution without a single authority.</p>
+     <p>**Decentralised distribution (<a href="#threat-distribution-time-disclosure">distribution-time disclosure</a>)**: multi-source, privacy-preserving distribution without a single authority.</p>
    </ol>
    <h2 class="heading settled" data-level="13" id="acknowledgements"><span class="secno">13. </span><span class="content">Acknowledgements</span><a class="self-link" href="#acknowledgements"></a></h2>
-   <p>The editors thank <strong>Jeffrey Yasskin</strong> for the challenges that reshaped the device-bound, observability, and consent guidance; <strong>Brian Kardell</strong> for the naming/updatability distinction, the shared-resource safety points, and the boundary-case questions; <strong>Christian Liebel</strong> and <strong>Marcos Cáceres</strong> for scope, framing, and definitional feedback; and the W3C TAG.</p>
+   <p>The editors thank <strong>Jeffrey Yasskin</strong> for the challenges that reshaped the device-bound, observability, and consent guidance;
+<strong>Brian Kardell</strong> for the naming/updatability distinction, the shared-resource safety points, and the boundary-case questions; 
+<strong>Christian Liebel</strong> and <strong>Marcos Cáceres</strong> for scope, framing, and definitional feedback; and the W3C TAG.</p>
    <h2 class="heading settled" data-level="14" id="appendix"><span class="secno">14. </span><span class="content">Appendix</span><a class="self-link" href="#appendix"></a></h2>
    <h3 class="heading settled" data-level="14.1" id="guac-classification"><span class="secno">14.1. </span><span class="content">GUAC classification of the browser-services inventory # {#guac-classification}</span><a class="self-link" href="#guac-classification"></a></h3>
    <p>This appendix samples a set of "browser global services" inventory through that Finding’s decision procedure.</p>
    <p>The procedure to recognise a resource is GUAC is presented <strong>in order</strong> as follows:</p>
    <ol>
     <li data-md>
-     <p><strong>Precondition</strong>: is it a discrete component the <strong>UA or OS delivers to and manages on the device</strong>? Not an OS/device binding, a remote/cloud endpoint, per-user data, or an origin-provided script.</p>
+     <p><strong>Precondition</strong>: is it a discrete component the <strong>UA or OS delivers to and manages on the device</strong>?
+Not an OS/device binding, a remote/cloud endpoint, per-user data, or an origin-provided script.</p>
     <li data-md>
      <p><strong>G1 - independently updatable:</strong> delivered/updated independently of the UA’s <em>significant version</em>, not only in lockstep with the browser binary.</p>
     <li data-md>
      <p><strong>G2 - shared beyond one feature:</strong> one installed copy used by >1 feature, or reachable by >1 origin.</p>
     <li data-md>
-     <p><strong>Web-exposed?</strong> can Web content invoke it or observe its effects? IF <strong>Web-exposed GUAC</strong> (THEN: Finding applies in full) ELSE <strong>Internal-only GUAC</strong> (THEN: all but the cross-origin principles).</p>
+     <p><strong>Web-exposed?</strong>
+can Web content invoke it or observe its effects?
+IF <strong>Web-exposed GUAC</strong> (THEN: Finding applies in full) ELSE <strong>Internal-only GUAC</strong> (THEN: all but the cross-origin principles).</p>
    </ol>
    <p>Legend: OK = met, NO = not met, ~ = conditional (see footnotes), - = not reached (a gate already decided it).</p>
    <table class="data">
@@ -1464,21 +1628,33 @@ dfn > a.self-link::before      { content: "#"; }
    <p><strong>Footnotes (conditional rows):</strong></p>
    <ul>
     <li data-md>
-     <p><strong>(a) Speech-to-text.</strong> A GUAC only where the browser uses a delivered <strong>on-device</strong> ASR model; where it routes audio to <strong>cloud</strong> ASR it fails the precondition (remote service).</p>
+     <p><strong>(a) Speech-to-text.</strong>
+A GUAC only where the browser uses a delivered <strong>on-device</strong> ASR model; where it routes audio to <strong>cloud</strong> ASR it fails the precondition (remote service).</p>
     <li data-md>
-     <p><strong>(b) Page translation.</strong> This internal translate UI is internal-only, but the <em>same</em> on-device translation model is a <strong>web-exposed GUAC</strong> when reached through the Translator API (#05) -- one component, two access paths.</p>
+     <p><strong>(b) Page translation.</strong>
+This internal translate UI is internal-only, but the <em>same</em> on-device translation model is a <strong>web-exposed GUAC</strong> when reached through the Translator API (#05) -- one component, two access paths.</p>
     <li data-md>
-     <p><strong>(c) Spell check.</strong> Internal-only GUAC where the browser <strong>delivers and manages dictionaries</strong> (e.g. Hunspell language packs); Not a GUAC where it delegates to the <strong>OS spellchecker</strong> (fails the precondition -- an OS binding).</p>
+     <p><strong>(c) Spell check.</strong>
+Internal-only GUAC where the browser <strong>delivers and manages dictionaries</strong> (e.g. Hunspell language packs); Not a GUAC where it delegates to the <strong>OS spellchecker</strong> (fails the precondition -- an OS binding).</p>
     <li data-md>
-     <p><strong>(d) Auto image alt-text.</strong> If the vision model is <strong>shared across features</strong>, it is an internal-only GUAC; if it is <strong>private to the single alt-text feature</strong> it fails G2 and is not a GUAC. This is the genuine boundary the Finding calls out.</p>
+     <p><strong>(d) Auto image alt-text.</strong>
+If the vision model is <strong>shared across features</strong>, it is an internal-only GUAC; if it is <strong>private to the single alt-text feature</strong> it fails G2 and is not a GUAC.
+This is the genuine boundary the Finding calls out.</p>
     <li data-md>
-     <p><strong>(e) Smart form suggestions.</strong> A feature-specific enhancement layered on autofill; fails G2 (single feature). It becomes a GUAC only if a shared, UA-delivered on-device model backs it.</p>
+     <p><strong>(e) Smart form suggestions.</strong>
+A feature-specific enhancement layered on autofill; fails G2 (single feature).
+It becomes a GUAC only if a shared, UA-delivered on-device model backs it.</p>
     <li data-md>
-     <p><strong>(f) HSTS preload / PSL.</strong> Internal-only GUAC where shipped and updated <strong>out of band</strong> (e.g. via a component updater); where compiled into the binary and updated <strong>only on release</strong> it fails G1.</p>
+     <p><strong>(f) HSTS preload / PSL.</strong>
+Internal-only GUAC where shipped and updated <strong>out of band</strong> (e.g. via a component updater); where compiled into the binary and updated <strong>only on release</strong> it fails G1.</p>
     <li data-md>
-     <p><strong>(g) Local font access.</strong> Fails the precondition -- fonts are OS/user assets reached through a binding, not a UA-delivered component. It is a notable <em>fingerprinting</em> surface, but that does not make it a GUAC.</p>
+     <p><strong>(g) Local font access.</strong>
+Fails the precondition -- fonts are OS/user assets reached through a binding, not a UA-delivered component.
+It is a notable <em>fingerprinting</em> surface, but that does not make it a GUAC.</p>
     <li data-md>
-     <p><strong>(h) Topics API.</strong> Passes G2 via "reachable by more than one origin" -- every origin can reach the one classifier -- which is precisely why its cross-origin profiling risk is in scope. It is a GUAC despite backing a single API.</p>
+     <p><strong>(h) Topics API.</strong>
+Passes G2 via "reachable by more than one origin" -- every origin can reach the one classifier -- which is precisely why its cross-origin profiling risk is in scope.
+It is a GUAC despite backing a single API.</p>
    </ul>
    <h3 class="heading settled" data-level="14.2" id="summary"><span class="secno">14.2. </span><span class="content">Summary</span><a class="self-link" href="#summary"></a></h3>
    <table class="data">
@@ -1739,8 +1915,8 @@ function parseHTML(markup) {
 {
 let dfnPanelData = {
 "distribution-providers": {"dfnID":"distribution-providers","dfnText":"distribution providers","external":false,"refSections":[{"refs":[{"id":"ref-for-distribution-providers"},{"id":"ref-for-distribution-providers\u2460"}],"title":"5. What is a Global UA Component?"},{"refs":[{"id":"ref-for-distribution-providers\u2461"}],"title":"8.8. Strong security boundaries, and safely relying on shared components"},{"refs":[{"id":"ref-for-distribution-providers\u2462"}],"title":"8.10. Clear lifecycle and update semantics"},{"refs":[{"id":"ref-for-distribution-providers\u2463"}],"title":"8.11. Avoid centralized control points"}],"url":"#distribution-providers"},
-"specification-authors": {"dfnID":"specification-authors","dfnText":"specification authors","external":false,"refSections":[{"refs":[{"id":"ref-for-specification-authors"}],"title":"5. What is a Global UA Component?"},{"refs":[{"id":"ref-for-specification-authors\u2460"}],"title":"5.3. The primary guidance: design around the capability, not the component"},{"refs":[{"id":"ref-for-specification-authors\u2461"}],"title":"7. Privacy threat model"},{"refs":[{"id":"ref-for-specification-authors\u2462"}],"title":"8.1. Preserve the origin-based security model"},{"refs":[{"id":"ref-for-specification-authors\u2463"},{"id":"ref-for-specification-authors\u2464"}],"title":"8.2. Origin-bound, but not perfectly invisible"},{"refs":[{"id":"ref-for-specification-authors\u2465"}],"title":"8.3. Device-bound by default"},{"refs":[{"id":"ref-for-specification-authors\u2466"},{"id":"ref-for-specification-authors\u2467"}],"title":"8.4. Local by default, remote by consent and not forced by the site"},{"refs":[{"id":"ref-for-specification-authors\u2468"}],"title":"8.6. Decouple the API contract from component implementations"},{"refs":[{"id":"ref-for-specification-authors\u2460\u24ea"}],"title":"8.7. Support progressive enhancement"},{"refs":[{"id":"ref-for-specification-authors\u2460\u2460"}],"title":"8.9. Constrain persistent global state"},{"refs":[{"id":"ref-for-specification-authors\u2460\u2461"}],"title":"8.10. Clear lifecycle and update semantics"},{"refs":[{"id":"ref-for-specification-authors\u2460\u2462"}],"title":"8.11. Avoid centralized control points"},{"refs":[{"id":"ref-for-specification-authors\u2460\u2463"}],"title":"9. Machine learning components"},{"refs":[{"id":"ref-for-specification-authors\u2460\u2464"}],"title":"9.1. Inference-first design"},{"refs":[{"id":"ref-for-specification-authors\u2460\u2465"}],"title":"9.3. Training and adaptation (exceptional case)"},{"refs":[{"id":"ref-for-specification-authors\u2460\u2466"}],"title":"9.4. Output stability and interoperability"},{"refs":[{"id":"ref-for-specification-authors\u2460\u2467"},{"id":"ref-for-specification-authors\u2460\u2468"},{"id":"ref-for-specification-authors\u2461\u24ea"}],"title":"10. Considerations (interoperability, i18n, accessibility)"}],"url":"#specification-authors"},
-"user-agents": {"dfnID":"user-agents","dfnText":"user agents","external":false,"refSections":[{"refs":[{"id":"ref-for-user-agents"},{"id":"ref-for-user-agents\u2460"}],"title":"5. What is a Global UA Component?"},{"refs":[{"id":"ref-for-user-agents\u2461"}],"title":"6.1. Management models"},{"refs":[{"id":"ref-for-user-agents\u2462"}],"title":"6.2. Execution environments"},{"refs":[{"id":"ref-for-user-agents\u2463"}],"title":"8.1. Preserve the origin-based security model"},{"refs":[{"id":"ref-for-user-agents\u2464"}],"title":"8.2. Origin-bound, but not perfectly invisible"},{"refs":[{"id":"ref-for-user-agents\u2465"}],"title":"8.3. Device-bound by default"},{"refs":[{"id":"ref-for-user-agents\u2466"},{"id":"ref-for-user-agents\u2467"},{"id":"ref-for-user-agents\u2468"},{"id":"ref-for-user-agents\u2460\u24ea"}],"title":"8.4. Local by default, remote by consent and not forced by the site"},{"refs":[{"id":"ref-for-user-agents\u2460\u2460"}],"title":"8.5. User agency and transparency"},{"refs":[{"id":"ref-for-user-agents\u2460\u2461"},{"id":"ref-for-user-agents\u2460\u2462"},{"id":"ref-for-user-agents\u2460\u2463"}],"title":"8.8. Strong security boundaries, and safely relying on shared components"},{"refs":[{"id":"ref-for-user-agents\u2460\u2464"},{"id":"ref-for-user-agents\u2460\u2465"}],"title":"8.9. Constrain persistent global state"},{"refs":[{"id":"ref-for-user-agents\u2460\u2466"}],"title":"8.10. Clear lifecycle and update semantics"},{"refs":[{"id":"ref-for-user-agents\u2460\u2467"}],"title":"8.11. Avoid centralized control points"},{"refs":[{"id":"ref-for-user-agents\u2460\u2468"}],"title":"9. Machine learning components"},{"refs":[{"id":"ref-for-user-agents\u2461\u24ea"}],"title":"9.1. Inference-first design"},{"refs":[{"id":"ref-for-user-agents\u2461\u2460"}],"title":"9.2. Bounded and non-observable state"},{"refs":[{"id":"ref-for-user-agents\u2461\u2461"}],"title":"9.3. Training and adaptation (exceptional case)"},{"refs":[{"id":"ref-for-user-agents\u2461\u2462"},{"id":"ref-for-user-agents\u2461\u2463"},{"id":"ref-for-user-agents\u2461\u2464"},{"id":"ref-for-user-agents\u2461\u2465"},{"id":"ref-for-user-agents\u2461\u2466"}],"title":"9.5. External participation, resources, robustness, and privacy"},{"refs":[{"id":"ref-for-user-agents\u2461\u2467"},{"id":"ref-for-user-agents\u2461\u2468"}],"title":"10. Considerations (interoperability, i18n, accessibility)"}],"url":"#user-agents"},
+"specification-authors": {"dfnID":"specification-authors","dfnText":"specification authors","external":false,"refSections":[{"refs":[{"id":"ref-for-specification-authors"}],"title":"2. Relationship to existing W3C guidance"},{"refs":[{"id":"ref-for-specification-authors\u2460"}],"title":"5. What is a Global UA Component?"},{"refs":[{"id":"ref-for-specification-authors\u2461"}],"title":"5.3. The primary guidance: design around the capability, not the component"},{"refs":[{"id":"ref-for-specification-authors\u2462"}],"title":"7. Privacy threat model"},{"refs":[{"id":"ref-for-specification-authors\u2463"}],"title":"8.1. Preserve the origin-based security model"},{"refs":[{"id":"ref-for-specification-authors\u2464"},{"id":"ref-for-specification-authors\u2465"}],"title":"8.2. Origin-bound, but not perfectly invisible"},{"refs":[{"id":"ref-for-specification-authors\u2466"}],"title":"8.3. Device-bound by default"},{"refs":[{"id":"ref-for-specification-authors\u2467"},{"id":"ref-for-specification-authors\u2468"}],"title":"8.4. Local by default, remote by consent and not forced by the site"},{"refs":[{"id":"ref-for-specification-authors\u2460\u24ea"}],"title":"8.6. Decouple the API contract from component implementations"},{"refs":[{"id":"ref-for-specification-authors\u2460\u2460"}],"title":"8.7. Support progressive enhancement"},{"refs":[{"id":"ref-for-specification-authors\u2460\u2461"}],"title":"8.9. Constrain persistent global state"},{"refs":[{"id":"ref-for-specification-authors\u2460\u2462"}],"title":"8.10. Clear lifecycle and update semantics"},{"refs":[{"id":"ref-for-specification-authors\u2460\u2463"}],"title":"8.11. Avoid centralized control points"},{"refs":[{"id":"ref-for-specification-authors\u2460\u2464"}],"title":"9. Machine learning components"},{"refs":[{"id":"ref-for-specification-authors\u2460\u2465"}],"title":"9.1. Inference-first design"},{"refs":[{"id":"ref-for-specification-authors\u2460\u2466"}],"title":"9.3. Training and adaptation (exceptional case)"},{"refs":[{"id":"ref-for-specification-authors\u2460\u2467"}],"title":"9.4. Output stability and interoperability"},{"refs":[{"id":"ref-for-specification-authors\u2460\u2468"},{"id":"ref-for-specification-authors\u2461\u24ea"},{"id":"ref-for-specification-authors\u2461\u2460"}],"title":"10. Considerations (interoperability, i18n, accessibility)"}],"url":"#specification-authors"},
+"user-agents": {"dfnID":"user-agents","dfnText":"user agents","external":false,"refSections":[{"refs":[{"id":"ref-for-user-agents"},{"id":"ref-for-user-agents\u2460"}],"title":"5. What is a Global UA Component?"},{"refs":[{"id":"ref-for-user-agents\u2461"}],"title":"6.1. Management models"},{"refs":[{"id":"ref-for-user-agents\u2462"}],"title":"6.2. Execution environments"},{"refs":[{"id":"ref-for-user-agents\u2463"}],"title":"8.1. Preserve the origin-based security model"},{"refs":[{"id":"ref-for-user-agents\u2464"}],"title":"8.2. Origin-bound, but not perfectly invisible"},{"refs":[{"id":"ref-for-user-agents\u2465"}],"title":"8.3. Device-bound by default"},{"refs":[{"id":"ref-for-user-agents\u2466"},{"id":"ref-for-user-agents\u2467"},{"id":"ref-for-user-agents\u2468"},{"id":"ref-for-user-agents\u2460\u24ea"}],"title":"8.4. Local by default, remote by consent and not forced by the site"},{"refs":[{"id":"ref-for-user-agents\u2460\u2460"}],"title":"8.5. User agency and transparency"},{"refs":[{"id":"ref-for-user-agents\u2460\u2461"},{"id":"ref-for-user-agents\u2460\u2462"},{"id":"ref-for-user-agents\u2460\u2463"}],"title":"8.8. Strong security boundaries, and safely relying on shared components"},{"refs":[{"id":"ref-for-user-agents\u2460\u2464"},{"id":"ref-for-user-agents\u2460\u2465"}],"title":"8.9. Constrain persistent global state"},{"refs":[{"id":"ref-for-user-agents\u2460\u2466"}],"title":"8.10. Clear lifecycle and update semantics"},{"refs":[{"id":"ref-for-user-agents\u2460\u2467"}],"title":"8.11. Avoid centralized control points"},{"refs":[{"id":"ref-for-user-agents\u2460\u2468"}],"title":"9. Machine learning components"},{"refs":[{"id":"ref-for-user-agents\u2461\u24ea"}],"title":"9.1. Inference-first design"},{"refs":[{"id":"ref-for-user-agents\u2461\u2460"}],"title":"9.2. Bounded and non-observable state"},{"refs":[{"id":"ref-for-user-agents\u2461\u2461"}],"title":"9.3. Training and adaptation (exceptional case)"},{"refs":[{"id":"ref-for-user-agents\u2461\u2462"}],"title":"9.5. External participation, resources, robustness, and privacy"},{"refs":[{"id":"ref-for-user-agents\u2461\u2463"},{"id":"ref-for-user-agents\u2461\u2464"}],"title":"10. Considerations (interoperability, i18n, accessibility)"}],"url":"#user-agents"},
 };
 
 document.addEventListener("DOMContentLoaded", ()=>{
