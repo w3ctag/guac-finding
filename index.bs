@@ -1019,16 +1019,16 @@ behaviour observable by another.
 In particular:
 
 * Model outputs **SHOULD NOT** disclose sensitive information
-  from previous interactions outside the context in which
-  that information was provided or intended to be used.
+    from previous interactions outside the context in which
+    that information was provided or intended to be used.
 * Data derived from interactions with one origin **SHOULD NOT**
-  influence behaviour observable by another origin without
-  appropriate authorization and safeguards.
+    influence behaviour observable by another origin without
+    appropriate authorization and safeguards.
 * State associated with adaptation, personalization, and
-  caching **SHOULD** be isolated by origin or otherwise
-  protected against unauthorized observation and influence.
+    caching **SHOULD** be isolated by origin or otherwise
+    protected against unauthorized observation and influence.
 * Retention of derived state **SHOULD** be limited to what
-  is necessary to support the intended capability.
+    is necessary to support the intended capability.
 
 These recommendations address
 <a href="#threat-local-inference-leakage">sensitive information leakage through retained state</a>
@@ -1054,18 +1054,18 @@ Where training or adaptation is supported, specifications
 and implementations **SHOULD** ensure that:
 
 * Origin isolation and the protections for derived state
-  described above are preserved.
+    described above are preserved.
 * Data collection and retention are minimized.
 * Users are provided with appropriate transparency and
-  meaningful control, including informed opt-in and the
-  ability to disable or reset learned behaviour.
+    meaningful control, including informed opt-in and the
+    ability to disable or reset learned behaviour.
 * The scope and effects of resetting learned behaviour
-  are clear to the user.
+    are clear to the user.
 * Any off-device processing or disclosure is consistent
-  with [[#local-by-default-remote-by-consent]].
+    with [[#local-by-default-remote-by-consent]].
 * Changes in model behaviour remain consistent with the
-  capability's specified interoperability guarantees;
-  see [[#output-stability-and-interoperability]].
+    capability's specified interoperability guarantees;
+    see [[#output-stability-and-interoperability]].
 
 Where these protections cannot be provided, training or
 adaptation of shared model state **SHOULD NOT** be supported.
