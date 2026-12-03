@@ -12,15 +12,30 @@ Editor: Marcos Cáceres, Apple Inc.
 Editor: Christian Liebel, Thinktecture
 Editor: Brian Kardell, Igalia
 Abstract:
-  Browsers, and the operating systems they run on, increasingly rely on large software components such as machine-learning models, media codecs, language packs, speech and OCR engines, 
-  that are delivered and updated independently of the user agent's significant version, shared across more than one feature, and often downloaded after the user agent is installed. 
-  This Finding calls that class of component a Global User Agent Component (GUAC), describes the architectural and trust models under which such components operate, sets out a privacy-first threat model, 
-  and gives architectural guidance for designing Web features that depend on them.
+  Browsers, and the operating systems they run on, increasingly
+  rely on software components such as machine-learning models,
+  media codecs, language packs, speech and OCR engines that are
+  delivered and updated independently of the user agent's release
+  cycle, shared across features or origins, and often downloaded
+  after the user agent is installed.
 
-  The guidance reduces to one headline and four supporting conditions. 
-  The key takeaway is design the Web API around the capability, not around the component: keep the component an implementation detail. 
-  The core guidances are: keep processing device-bound by default (with user-chosen exceptions), keep effects origin-bound, make execution local by default and remote only by user consent, and keep the user in control. 
-  Several of these are defaults and design pressures, not absolute rules; the Finding is explicit about where and why, because reviewers rightly showed that absolutism breaks.
+  This Finding calls that class of component a Global User Agent
+  Component (GUAC), describes the architectural and trust models
+  under which such components operate, sets out a security and
+  privacy threat model, and gives architectural guidance for
+  designing Web features that depend on them.
+
+  The central recommendation of this Finding is to design Web APIs around capabilities rather than 
+  the components that implement them, allowing for independent and interchangeable implementations. 
+  The supporting guidance addresses preserving origin isolation, minimizing the exposure of shared 
+  component state, keeping processing and derived state on the user's device by default, and ensuring 
+  that users retain meaningful control over component management and execution.
+
+  The Finding recognizes that these objectives must be balanced against legitimate requirements for 
+  usability, accessibility, and implementation flexibility. It describes how these requirements can 
+  be accommodated while preserving the Web's architectural principles, including privacy, 
+  interoperability, and decentralization.
+
 Complain About: accidental-2119 yes, missing-example-ids yes
 Assume Explicit For: on
 Die On: lint
@@ -30,97 +45,66 @@ Boilerplate: conformance no
 
 # How to Read This Document # {#how-to-read-this-document}
 
-Guidance identifies its intended audience using an "Applies to" label before the relevant text:
+This Finding provides architectural guidance for three audiences:
 
-* <dfn>specification authors</dfn>: authors and editors of specifications that define, expose, or depend on a GUAC.
-* <dfn>user agents</dfn>: browser and, where relevant, operating-system implementers.
-* <dfn>distribution providers</dfn>: parties that distribute or host GUAC artifacts.
+* <dfn>specification authors</dfn>: authors and editors of Web specifications that expose capabilities provided by GUACs or otherwise depend on them.
+* <dfn>user agents implementers</dfn>: browser and, where relevant, operating system implementers responsible for the integration and management of GUACs.
+* <dfn>distribution providers</dfn>: parties responsible for distributing or hosting GUAC artifacts.
 
-A subsection-level label applies to the guidance that follows, up to the next audience label or heading.
-Where audiences differ, labels precede the relevant paragraph or list item instead.
+Where guidance is directed at a particular audience, an "Applies to" label identifies that audience. The label applies to the guidance that follows until the next audience label or section heading.
 
-Statements of fact, motivation, and rationale are non-normative and use no requirement keywords.
-Notes and examples are non-normative.
+The Finding distinguishes architectural recommendations from explanatory material, including motivation, rationale, notes, and examples. Statements of fact, motivation, and rationale are non-normative and use no requirement keywords. Notes and examples are non-normative.
 
-# Relationship to existing W3C guidance # {#relashionship-to-existing-guidance}
+# Relationship to existing W3C guidance # {#relationship-to-existing-guidance}
 
-This Finding composes with, and does not replace, existing guidance.
-A GUAC specification is expected to satisfy the relevant parts of: 
-the priority of constituencies [[RFC8890]], [[DESIGN-PRINCIPLES]]; the [[PRIVACY-PRINCIPLES]]; the [[ETHICAL-WEB]]; and [[FINGERPRINTING-GUIDANCE]]. 
+This Finding builds on existing guidance for the design of Web technologies. Specifications for Web features that may rely on GUACs should continue to follow the relevant guidance in the [[DESIGN-PRINCIPLES]], the [[PRIVACY-PRINCIPLES]], the [[ETHICAL-WEB]], the guidance on [[FINGERPRINTING-GUIDANCE]], and the priority of constituencies described in [[RFC8890]].
+
 <p><strong>Applies to:</strong> [=specification authors=].</p>
 
-Every GUAC spec SHOULD answer the [[SECURITY-PRIVACY-QUESTIONNAIRE]], with GUAC-specific attention to the threats in § 8 Privacy threat model.
+Specification authors should complete the Self-Review Questionnaire: [[SECURITY-PRIVACY-QUESTIONNAIRE]], paying particular attention to the risks identified in this Finding's privacy threat model.
 
 # Background and scope # {#background-and-scope}
 
-User agents used to ship as one binary on one release cadence. 
-That is no longer the norm. 
-To deliver capabilities such as on-device translation, speech recognition, image processing, and OCR (all of which depend on large, frequently evolving software components) browsers **and operating systems** now download and manage those components, 
-share them across many features, and update them independently of the browser release.
+Browsers and operating systems increasingly rely on software components that are delivered, managed, and updated independently of the browser's release cycle. These components enable capabilities such as on-device translation, speech recognition, image processing, and optical character recognition. A single component may support multiple features or be used in interactions with multiple Web origins.
 
-GUACs are attractive because they let the platform evolve faster and run advanced capabilities locally. 
-But they relax three assumptions the Web relies on: **origin isolation** (observable state is scoped to an origin), **cross-origin statelessness** (one origin cannot infer another's activity through shared machinery), and **decentralization** 
-(no single party is a mandatory gatekeeper). 
-Left unmanaged, GUACs can expand the fingerprinting surface, open side channels, introduce persistent non-origin-scoped state, concentrate control in vendor distribution systems, and erode user agency.
+These components allow the platform to evolve more rapidly and enable capabilities that might otherwise require substantial downloads by individual websites or reliance on remote services. However, their shared nature and independent lifecycle introduce architectural risks. Without appropriate safeguards, they can expand the fingerprinting surface, create cross-origin side channels, introduce persistent shared state, concentrate control in component distribution systems, and undermine user agency.
 
-This Finding is **not** about the OS/hardware bindings that make up most of the existing platform (Bluetooth, USB, sensors, clipboard, the platform authenticator, the payment sheet): 
-those are APIs over an OS subsystem with no separately delivered, shared, updatable component behind them, and the Web already has patterns for them. 
-It is about the newer situation where a *substantial, separately updatable component* sits between Web content and the platform.
+
+Managing these components at the user agent or operating system level can provide several benefits to users:
+
+- Reduced duplication of software downloads, storage, and other resource requirements across websites.
+- Improvements to capabilities without requiring a new browser release.
+- Local processing of data that might otherwise be sent to remote services.
+- More consistent experiences across websites, including opportunities to improve accessibility.
+
+The architectural challenge is to realize these benefits without compromising privacy, security, user agency, interoperability, or decentralization.
+
+Ordinary bindings to operating system services or hardware are not the primary focus of this Finding, although they may exhibit similar architectural properties for which aspects of the
+guidance are relevant.
 
 ## A note on naming ## {#naming}
 
-There is not yet agreement on the name. 
-"Global User Agent Component" tries to capture two ideas: the component is **shared** (across origins and/or features, not private to one) and it is **managed globally** at the user-agent or OS level rather than per-site.
+The term Global User Agent Component reflects two characteristics: the component is shared across features or origins, and it is managed at the user agent or operating system level rather than by individual websites. This Finding uses independent updatability as a defining characteristic, while recognizing that separability and independent updatability are not necessarily equivalent.
 
-There is also a real question of whether the load-bearing property is **updatable** (can be updated out of band) or **separable** (can be detached from the browser at all). 
-The two usually travel together, but "separable" implies something subtly different, and the distinction matters for older subsystems (for example, speech engines that predate a given install but could in principle be updated later). 
-This Finding keys its definition on *independent updatability relative to the user agent's* [significant version](https://wicg.github.io/ua-client-hints/#user-agent-significant-version) and flags separability where it differs. 
-The exact name is an [[#open-questions|open question]].
-
-# Why these components exist # {#why-these-components-exist}
-
-These components exist because a **platform provider** (a browser or OS vendor) wants to offer users capabilities that are impractical to ship per-site or per-release.
-Some of the reasons can be:
-
-* **Access to heavy, shared compute.**
-    Some capabilities need a large model or codec; one shared, managed component beats every site shipping its own multi-hundred-megabyte copy.
-* **Faster improvement.**
-    Tying model or codec improvements to the browser release train delays them; independent delivery ships them sooner.
-* **Consistent capability and accessibility.**
-    A shared component can give users, including assistive-technology users, a more uniform experience across sites and, sometimes, across browsers.
-
-The architectural challenge is to capture these benefits **without** trading away privacy, user agency, interoperability, and decentralization. 
-A shared, persistent, locally executed component is, almost by construction, a cross-origin observable and a new fingerprinting surface. 
-That tension is the subject of this Finding.
 
 # What is a Global UA Component? # {#what-is-a-global-ua-component}
 
-A **Global User Agent Component (GUAC)** is a **discrete software artifact** (such as a model, codec, language pack, data set, or engine) that the **user agent or operating system delivers to and manages on the user's device**, and that satisfies **both** gating criteria below. 
-Three conditions must hold: a *precondition* on what the thing is, and two *gates*.
+A **Global User Agent Component** is a software artifact, such as a model, codec, language pack, dataset, or engine, that has all of the following characteristics:
 
-* **Applies to:** [=user agents=] and [=distribution providers=].
-    **Precondition: a managed, on-device component (not a binding, endpoint, or data).** 
-    There is a discrete artifact the UA or OS delivers and manages on the device.
-    This **excludes**: thin bindings to an OS subsystem or device (Bluetooth, sensors, clipboard, the platform authenticator, geolocation); 
-    purely remote/cloud endpoints (a server-side model the browser merely calls); per-user data (the autofill store); and origin-provided scripts or service-worker assets.
-* **Applies to:** [=user agents=] and [=distribution providers=].
-    **G1: Independently updatable.**
-    It is delivered or updated **independently of the user agent's** [significant version](https://wicg.github.io/ua-client-hints/#user-agent-significant-version), on its own pace, typically downloaded after install, rather than only in lockstep with the browser binary.
-* **Applies to:** [=specification authors=].
-    **G2: Shared beyond one feature.**
-    A **single installed copy is used by more than one Web feature, or is reachable/observable by more than one origin.**
-    It is not private to one feature, nor to a single origin's own use.
+- **Platform-managed:** The artifact is delivered to and managed on the user's device by the user agent or operating system, rather than by an individual Web origin.
+- **Independently updatable:** The artifact can be delivered or updated independently of the user agent's release cycle.
+- **Shared:** A single installed instance supports multiple features or can be used or observed by multiple Web origins.
 
+Component size, hardware acceleration, and the use of machine learning are not defining characteristics.
 
-All three must hold.
-Large size, hardware acceleration, and being a machine-learning model are *common* but are **not** defining; a small, CPU-only artifact that meets the precondition and both gates is still a GUAC.
+**Examples.** Depending on how they are managed, updated, and shared, GUACs may include:
 
-**Examples.** 
-On-device language-detection and translation models; 
-speech-recognition and speech-synthesis engines; 
-downloadable/updatable **media codecs** (for example, a content-decryption module, or a codec delivered out of band rather than built into the browser binary); 
-OCR engines; 
-on-device general-purpose models exposed through emerging APIs. 
+- On-device language-detection and translation models; 
+- speech-recognition and speech-synthesis engines; 
+- downloadable/updatable **media codecs** (for example, a content-decryption module, or a codec delivered out of band rather than built into the browser binary); 
+- OCR engines; 
+- on-device general-purpose models exposed through emerging APIs. 
+
 Two clusters are already in TAG review: the [Translator / language-detector API](https://github.com/w3ctag/design-reviews/issues/948) and the on-device [Prompt/Summarizer/Writer/Rewriter APIs](https://github.com/w3ctag/design-reviews/issues/1093).
 
 ## Exclusions and boundary cases ## {#exclusions-and-boundary-cases}
@@ -136,29 +120,30 @@ Two clusters are already in TAG review: the [Translator / language-detector API]
 * **Per-site scripts and service-worker assets**: provided by a Web origin.
     *(Fails the precondition, origin-provided, not UA/OS-managed.)*
 * **Built-in / lockstep-updated features**: updated only with the browser binary.
-    *(Meets the precondition but fails G1.)*
+    *(Does not meet the independently updatable criterion.)*
 * **A single feature's private module**: a delivered component used by only one feature and unreachable by origins.
-    *(Meets the precondition but fails G2.)*
+    *(Does not meet the shared criterion.)*
 
 ### Boundary cases ### {#boundary-cases}
 
-Several things sit near the edge and are useful precisely because they test the definition: browser **Safe Browsing / safe-site** data (shared, updated out of band, not Web-exposed, yet able to block whole domains); 
-the **root certificate store** a browser now ships and updates itself; **protocol handlers**; built-in **voice or search integration**. 
-Whether each is a GUAC depends on which property above one treats as decisive.
-The Finding's position is that the guidance below applies **in proportion** to how many properties hold, rather than turning on a single yes/no label.
+The applicability of this guidance is not limited to components that meet the definition of a GUAC. Other components and services may exhibit similar architectural properties and introduce similar risks.
 
-## Tiers: web-exposed vs internal-only ## {#tiers}
+For example:
 
-Once the precondition, G1, and G2 all hold, the resource **is** a GUAC.
-A single classifier then decides **how much of this Finding applies**, it does **not** decide GUAC-or-not:
+- Safe Browsing data and root certificate stores illustrate how independently updated, shared components can affect behavior observable by Web content without being directly exposed through Web APIs.
+- Built-in voice capabilities may rely on components integrated into the operating system, independently updated engines, or remote services. These different implementation approaches introduce different architectural considerations, regardless of whether the underlying components meet the definition of a GUAC.
 
-* **Web-exposed GUAC**: Web content can invoke it or observe its effects (directly or via timing).
-    **Apply the Finding in full**, including the origin-isolation, fingerprinting, local/remote, and user-control guidance.
-* **Internal-only GUAC**: used by the user agent itself and never reachable or observable by Web content (for example, a root certificate store, a tracker/ad blocklist, Safe Browsing data). 
-    Only the **cross-origin** principles are irrelevant (origin isolation ([[#preserve-the-origin-based-security-model]]), fingerprinting ([[#origin-bound-but-not-perfectly-invisible]]), 
-    and the observable-state parts of [[#constrain-persistent-global-state]]) because no Web content can observe it. 
-    **Everything else still applies**: provenance and supply-chain integrity, secure update and lifecycle, local-vs-remote and consent (a blocklist that performs real-time server lookups is exactly this case), 
-    decentralized distribution, and user transparency and control.
+Where a component does not meet all the defining criteria, specification authors and implementers should consider which aspects of this guidance are relevant to the architectural risks it introduces.
+
+## Web exposure and observability ## {#tiers}
+
+GUACs may provide capabilities directly exposed through Web APIs, support internal user agent features, or serve both purposes.
+
+The applicability of particular guidance depends on how Web content can interact with the component or observe its effects. Components that are not directly exposed through Web APIs may nevertheless influence behavior observable by Web content. For example, root certificate stores, tracker and ad blocklists, and Safe Browsing data may affect connection establishment, resource loading, or navigation.
+
+Specification authors and user agent implementers should consider both direct and indirect observability when evaluating the risks associated with a component, including fingerprinting and cross-origin information leakage.
+
+Guidance concerning provenance, supply-chain integrity, secure updates, lifecycle management, decentralized distribution, and user transparency and control remains relevant regardless of whether the component is directly exposed through a Web API. Similarly, guidance concerning remote processing and user consent may apply to internal user agent features, such as a blocklist that performs real-time server lookups.
 
 ## The primary guidance: design around the capability, not the component ## {#primary-guidance}
 
@@ -166,75 +151,82 @@ A single classifier then decides **how much of this Finding applies**, it does *
 
 The single most important point on this finding is architectural:
 
-<div class="note">
 **Design the Web-exposed capability around what the user can do, not around the component that implements it.
 Treat the component as an implementation detail.**
 
-</div>
+Web APIs should be designed around the capabilities they provide rather than the components that implement them. The choice of component should remain an implementation detail.
 
-A software component should usually be hidden "under the hood" as an implementation detail. 
-For example, different browsers already use different codecs and a good capability API does not leak which one.
-A key challenge is that this is very hard to fix later. 
-If you do not design a feature to allow for component swapping from the very beginning, other parts of the system will build dependencies on those specific parts. 
-Removing them later becomes highly complex and painful.
+Specifications should define the behavior of a capability independently of any particular component or vendor, allowing user agents to substitute alternative implementations while preserving the API contract.
 
-The takeaway is to design for component substitution up front. 
-This aligns with the platform's existing preference for independent, capability-focused designs, especially in cases where developers are highly tempted to expose the underlying components.
+Designing for component substitutability from the outset supports independent implementations, interoperability, and competition. Dependencies on particular components or implementation-specific behavior can become difficult to remove once Web content relies on them.
 
 # Architectural and trust models # {#architectural-and-trust-models}
 
 ## Management models ## {#management-models}
 
-<p><strong>Applies to:</strong> [=user agents=].</p>
+<p><strong>Applies to:</strong> [=user agent implementers=].</p>
 
-GUACs operate under two management models that differ in who controls the lifecycle and who owns threat mitigation:
 
-1. **OS-provided components** are hosted and managed by the operating system (for example, hardware-accelerated codecs, OS speech services). 
-    The user agent gates API access and controls input/output but does not manage versioning, updates, or threat mitigation; those guarantees depend on the OS.
-2. **UA-managed components** are downloaded, stored, and executed by the user agent, which enforces transport and integrity protection, versioning, isolation, and threat modelling end to end.
+GUACs can be managed by the operating system, by the user agent, or through a combination of the two. The management model influences who controls the component lifecycle, where security and privacy controls are enforced, and how consistently the capability can be provided across platforms.
+
+Two common management models are:
+
+1. **OS-provided components** are hosted and managed primarily by the operating system (for example, hardware-accelerated codecs or OS speech services). The user agent controls access through Web APIs and relies on the operating system for some aspects of component management, versioning, updates, and security and privacy protections.
+
+2. **UA-managed components** are downloaded, stored, and managed primarily by the user agent, which assumes greater responsibility for transport and integrity protection, versioning, updates, execution isolation, and threat mitigation.
+
+These models are not mutually exclusive. Responsibility for component distribution, storage, updates, execution, and security and privacy controls may be divided between the operating system, the user agent, and other providers. For example, a user agent may manage the distribution and versioning of a component while relying on operating system facilities for its execution and isolation.
+
+The following table illustrates typical characteristics of the two management models. These characteristics are not defining properties or guaranteed outcomes.
 
 <table class="data">
   <thead>
     <tr>
       <th>Model</th>
-      <th>Consistency</th>
-      <th>Maintenance burden</th>
+      <th>Consistency across platforms</th>
+      <th>Maintenance burden on the UA</th>
       <th>Security/privacy control</th>
     </tr>
   </thead>
   <tbody>
     <tr>
       <td><strong>OS-provided</strong></td>
-      <td>Platform-dependent</td>
-      <td>Low (on the UA)</td>
-      <td>Limited to what the OS offers</td>
+      <td>May vary with platform capabilities and OS versions</td>
+      <td>Generally lower for component maintenance, but integration and testing remain necessary</td>
+      <td>Relies in part on OS-provided protections, supplemented by UA-enforced controls</td>
     </tr>
     <tr>
       <td><strong>UA-managed</strong></td>
-      <td>Uniform across platforms</td>
-      <td>High (on the UA)</td>
-      <td>Full UA control</td>
+      <td>Greater opportunity for consistency, subject to platform capabilities</td>
+      <td>Generally higher due to responsibility for component lifecycle management</td>
+      <td>Greater direct control, while potentially relying on OS facilities and external providers</td>
     </tr>
   </tbody>
 </table>
 
-Regardless of model, user agents **SHOULD** apply consistent input/output sanitization, access control, and origin-scoping at the API boundary, so that GUAC behaviour observable to Web content is as uniform as practical.
+Regardless of the management model, user agents SHOULD enforce appropriate input/output sanitization, access controls, and origin-scoping at the boundaries between Web content and shared components. Reliance on operating system facilities does not remove the user agent's responsibility for maintaining the security and privacy guarantees of the Web-facing capability.
+
+Differences in component management should not unnecessarily affect the interoperability of the Web-facing capability or expose implementation-specific information to Web content.
 
 ## Execution environments ## {#execution-environments}
 
-<p><strong>Applies to:</strong> [=user agents=].</p>
+<p><strong>Applies to:</strong> [=user agent implementers=].</p>
 
-GUACs may run in either of two environments:
+GUACs may execute within different isolation environments, including sandboxed processes and hardware-backed trusted execution environments. The choice of environment depends on the capabilities of the platform, the sensitivity of the operations performed, and the applicable threat model.
 
-1. **Secure environments** use hardware-backed isolation (for example, a Trusted Execution Environment) for sensitive operations such as DRM-protected decoding or biometric processing, confining data to protected memory.
-2. **Normal environments** run within standard process boundaries and rely on UA-enforced sandboxing (process isolation, namespace segregation).
+User agents **SHOULD** ensure that the execution environment provides appropriate isolation, 
+input/output validation, and access controls.
 
-Regardless of environment, user agents **SHOULD** enforce the same input/output sanitization and access controls, so component behaviour is predictable irrespective of hardware.
+Although the mechanisms used to provide these protections may differ between execution 
+environments, the security and privacy guarantees defined for the Web-facing capability
+**SHOULD** be preserved.
 
 ## Trust boundary and data flow ## {#trust-boundary-and-data-flow}
 
-Enforcement concentrates at a single **global component API gate** and at input sanitization, so that one policy applies whether a component is OS-provided or UA-managed. 
-The default is that everything runs within the device boundary; off-device processing is the user-controlled exception of [[#local-by-default-remote-by-consent]].
+Regardless of how a component is managed or where it executes, user agents should enforce appropriate security and privacy controls at the boundaries between Web content, shared components, and any external services. The default is that everything runs within the device boundary; off-device processing is the user-controlled exception of [[#local-by-default-remote-by-consent]].
+
+The following diagram illustrates these logical trust boundaries and data flows. It does not prescribe a particular implementation architecture. By default, processing and derived state remain within the user's device boundary, subject to the user-controlled exceptions described in the architectural guidance.
+
 
 <!--<figure id="fig-trust-boundary">
   <img src="guc_trust_boundary_data_flow.svg" alt="Trust boundary and data flow diagram showing OS-provided and UA-managed components passing through a global API gate to web origins." width="100%">
@@ -372,21 +364,36 @@ The default is that everything runs within the device boundary; off-device proce
 
 
 
-# Privacy threat model # {#privacy-threat-model}
+# Security and privacy threat model # {#privacy-threat-model}
 
-<p><strong>Applies to:</strong> [=specification authors=].</p>
 
-*Non-normative; establishes the actors and threats referenced by the guidance.*
+<p><strong>Applies to:</strong> [=specification authors=],
+[=user agent implementers=].</p>
 
-Because GUACs are shared, persistent, and locally executed, they create privacy risks distinct from ordinary origin-scoped features. 
-A GUAC specification **SHOULD** analyse its component against the actors, assets, 
-and threats below and record the analysis in its privacy considerations.
+The shared nature, independent lifecycle, and management of GUACs
+introduce security and privacy risks beyond those associated with
+origin-scoped features. These risks arise from the observability
+of component availability and behaviour, the sharing of execution
+resources and state, component distribution and updates, and the
+processing and retention of data.
 
-**Actors:** a curious/hostile origin; colluding origins; a network/on-path observer of downloads; a distribution provider; 
-a local adversary attempting model extraction.
+Not all threats apply equally to every component or implementation
+model. Specifications for capabilities that rely on GUACs
+**SHOULD** assess the applicable threats identified below and
+describe how they are addressed in their security and privacy
+considerations.
 
-**Assets:** the user's identity and cross-context unlinkability; the contents processed locally; 
-which capabilities/components a user has; user agency.
+**Actors:** curious or hostile origins; colluding origins;
+network observers of component downloads or remote processing;
+component developers and distribution providers; remote
+processing providers; adversaries attempting to compromise
+component integrity or extract sensitive information.
+
+**Assets:** the user's identity and cross-context unlinkability;
+the confidentiality of inputs, outputs, and derived state;
+information about which capabilities or components a user has
+available or uses; the integrity of components and user agent
+behaviour; the availability of shared capabilities; user agency.
 
 <table class="data">
   <thead>
@@ -399,214 +406,679 @@ which capabilities/components a user has; user agency.
   <tbody>
     <tr id="threat-installed-set-fingerprinting">
       <th scope="row">Installed-set fingerprinting</th>
-      <td>presence/absence/version of components adds entropy</td>
+      <td>Observable differences in component availability,
+        version, configuration, or behaviour can contribute
+        to fingerprinting.</td>
       <td>[[#origin-bound-but-not-perfectly-invisible]]</td>
     </tr>
     <tr id="threat-warm-vs-cold-timing">
-      <th scope="row">Warm-vs-cold timing (shared-component side channel)</th>
-      <td>a component "warm" from another origin's use leaks that activity via timing</td>
-      <td>[[#preserve-the-origin-based-security-model]]</td>
+      <th scope="row">Shared-resource side channels</th>
+      <td>Differences in initialisation time, caching,
+        readiness, or resource utilisation may reveal
+        activity in another origin. Warm-vs-cold timing
+        is one example of such a side channel.</td>
+      <td>[[#preserve-the-origin-based-security-model]],
+        [[#origin-bound-but-not-perfectly-invisible]]</td>
     </tr>
     <tr id="threat-update-cadence-correlation">
       <th scope="row">Update-cadence correlation</th>
-      <td>update timing/version acts as a rotating identifier</td>
+      <td>Observable differences in component update timing,
+        version, or behaviour may enable correlation of
+        activity across contexts or over time.</td>
       <td>[[#clear-lifecycle-and-update-semantics]]</td>
     </tr>
     <tr id="threat-distribution-time-disclosure">
       <th scope="row">Distribution-time disclosure</th>
-      <td>acquiring a component reveals user intent to a provider/network</td>
-      <td>[[#avoid-centralized-control-points]]</td>
+      <td>Requests to acquire or update a component may
+        disclose information about a user's interests,
+        activities, or configuration to a distribution
+        provider or network observer.</td>
+      <td>[[#avoid-centralized-control-points]],
+        [[#clear-lifecycle-and-update-semantics]]</td>
     </tr>
     <tr id="threat-local-inference-leakage">
-      <th scope="row">Local-inference leakage</th>
-      <td>a model memorises or reconstructs sensitive inputs; outputs enable inference</td>
-      <td>[[#machine-learning-components]]</td>
+      <th scope="row">Sensitive information leakage
+        through retained state</th>
+      <td>Component outputs or retained state may disclose
+        sensitive information from previous interactions.
+        Machine learning components may introduce additional
+        risks through memorisation, reconstruction, or
+        inference.</td>
+      <td>[[#constrain-persistent-global-state]],
+        [[#machine-learning-components]]</td>
     </tr>
     <tr id="threat-cross-origin-state-via-adaptation">
-      <th scope="row">Cross-origin state via adaptation</th>
-      <td>on-device adaptation lets one origin influence behaviour seen by another</td>
-      <td>[[#bounded-and-non-observable-state]]</td>
+      <th scope="row">Cross-origin influence through
+        shared mutable state</th>
+      <td>Activity in one origin may modify shared component
+        state in ways that affect behaviour observable by
+        another origin. Model adaptation is one example.</td>
+      <td>[[#preserve-the-origin-based-security-model]],
+        [[#constrain-persistent-global-state]],
+        [[#bounded-and-non-observable-state]]</td>
     </tr>
     <tr id="threat-supply-chain-compromise">
       <th scope="row">Supply-chain compromise</th>
-      <td>a tampered component enters the trusted computing base</td>
+      <td>A compromised component or distribution mechanism
+        may undermine the security, privacy, or integrity
+        guarantees of the user agent and the capabilities
+        it provides.</td>
+      <td>[[#strong-security-boundaries]],
+        [[#clear-lifecycle-and-update-semantics]]</td>
+    </tr>
+    <tr id="threat-remote-processing-disclosure">
+      <th scope="row">Remote processing disclosure</th>
+      <td>Remote execution may disclose inputs, contextual
+        information, outputs, or derived state beyond the
+        user's device, potentially introducing additional
+        retention, correlation, or secondary-use risks.</td>
+      <td>[[#device-bound-by-default]],
+        [[#local-by-default-remote-by-consent]],
+        [[#user-agency-and-transparency]]</td>
+    </tr>
+    <tr id="threat-shared-resource-contention">
+      <th scope="row">Shared-resource contention</th>
+      <td>Use of shared execution resources by one origin
+        may degrade or prevent the availability of a
+        capability to another origin or to the user agent
+        itself.</td>
       <td>[[#strong-security-boundaries]]</td>
     </tr>
   </tbody>
 </table>
 
-A proposal most needs to address at least these four threats up front: **<a href="#threat-installed-set-fingerprinting">installed-set fingerprinting</a>, <a href="#threat-warm-vs-cold-timing">warm-vs-cold timing</a>, 
-<a href="#threat-distribution-time-disclosure">distribution-time disclosure</a>, and <a href="#threat-local-inference-leakage">local-inference leakage</a>**. 
-<a href="#threat-warm-vs-cold-timing">Warm-vs-cold timing</a> and <a href="#threat-distribution-time-disclosure">distribution-time disclosure</a> are the ones most often overlooked, precisely because a GUAC is shared by construction: 
-its warm state and its very acquisition are cross-origin observables.
+Specification authors should pay particular attention to risks
+arising from the sharing and independent lifecycle of components,
+including
+<a href="#threat-installed-set-fingerprinting">installed-set fingerprinting</a>,
+<a href="#threat-warm-vs-cold-timing">shared-resource side channels</a>,
+and
+<a href="#threat-distribution-time-disclosure">distribution-time disclosure</a>.
+These risks may arise even when the underlying component is not
+directly exposed through a Web API.
+
+The relevance and severity of each threat depend on the capability
+being provided, the component's characteristics, and the
+implementation model. Specification authors should identify the
+security and privacy properties that the Web-facing capability
+needs to preserve, rather than assuming a particular component
+implementation. User agents should evaluate additional risks
+arising from their choice of implementation and component
+management model.
 
 # Architectural Guidelines # {#the-finding-architectural-guidance}
 
+<!--There is a lot of good material in this section, and the individual recommendations are generally useful. I think the challenge is less with the substance of the guidance than with how it is organised. There are eleven subsections, some addressing architectural principles, some addressing implementation mechanisms, and some addressing exceptions to other recommendations. Presenting them at the same level makes it difficult to see how they relate to and reinforce one another. I suggest reorganising the section around a smaller set of architectural objectives, bringing related recommendations together and making the relationship between the principles, their practical application, and their exceptions more explicit. This would also help connect the guidance more directly to the preceding threat model and reinforce the central recommendation to design around capabilities rather than components. My proposed text is intended to preserve the considerable work that has gone into developing these recommendations while making the guidance easier for specification authors and implementers to understand and apply.-->
+
 *Each item states its intended strength and audience; see [[#how-to-read-this-document]].*
 
-## Preserve the origin-based security model ## {#preserve-the-origin-based-security-model}
+The following guidance addresses the architectural implications
+of integrating GUACs into the Web platform, including the risks
+identified in [[#privacy-threat-model]].
 
-<p><strong>Applies to:</strong> [=specification authors=] and [=user agents=].</p>
+The primary recommendation is to design Web APIs around
+capabilities rather than the components that implement them.
+The supporting guidance addresses origin isolation, data
+processing and trust boundaries, user agency, component
+management and security, and decentralization.
 
-GUACs **SHOULD NOT** introduce ambient authority or shared mutable state observable across origins. 
-In particular, GUAC use **SHOULD NOT** create implicit cross-origin channels, 
-including warm-vs-cold load timing (threat <a href="#threat-warm-vs-cold-timing">warm-vs-cold timing</a>), and state derived from one origin **SHOULD NOT** be observable by another.
+The applicability of individual recommendations depends on the
+characteristics of the capability and its implementation.
+Each recommendation identifies its intended audience; see
+[[#how-to-read-this-document]].
 
-## Origin-bound, but not perfectly invisible ## {#origin-bound-but-not-perfectly-invisible}
 
-<p><strong>Applies to:</strong> [=specification authors=] and [=user agents=].</p>
-
-Effects and derived state exposed to Web content **SHOULD** be scoped to the origin that caused them. 
-A stricter claim that *nothing* about the component is observable is neither achievable nor desirable:
-
-* whether a component is present/downloaded is **implicitly observable** the moment it affects a return value or timing; and
-* sites often need to **query availability explicitly** to give a reasonable experience. 
-    A "read this to me" button is useless if the first click stalls for minutes while a component downloads; 
-    the site needs enough to show progress or a fallback.
+## Design around capabilities, not components ## {#primary-guidance}
 
 <p><strong>Applies to:</strong> [=specification authors=].</p>
 
-Scope cross-origin *effects* to nothing, but treat **availability/readiness as a designed, 
-minimised, first-class part of the API** rather than pretending it is hidden. 
-Keep that surface **coarse** (threat <a href="#threat-installed-set-fingerprinting">installed-set fingerprinting</a>): expose readiness, not fine-grained identity (exact versions, precise timing).
+Web APIs **SHOULD** be designed around the capabilities they
+provide rather than the components that implement them.
+The choice of component should remain an implementation detail.
 
-## Device-bound by default ## {#device-bound-by-default}
+Designing for component substitution from the outset supports
+independent implementations, interoperability, and competition.
+Dependencies on particular components or implementation-specific
+behaviour can become difficult to remove once Web content
+relies on them.
 
-<p><strong>Applies to:</strong> [=specification authors=] and [=user agents=].</p>
 
-Processing and any state a component derives **SHOULD** stay on the user's device **by default**, 
-with the device boundary as the trust boundary.
-
-This is the property that most distinguishes a well-designed on-device capability from sending user data to a server (threat <a href="#threat-local-inference-leakage">local-inference leakage</a>).
-
-This is **not** an absolute rule:
-
-* a user may legitimately **choose a remote service provider** or accept a remote data controller to obtain a capability, 
-    or to obtain it for free; and
-* some user agents are, by design, **streaming/thin clients** that execute much of their work off the local device.
-
-**Default to on-device; permit off-device processing only as a user-visible, user-controllable choice** ([[#local-by-default-remote-by-consent]]); 
-never let remote interaction become a silent path for moving user data off the device.
-
-## Local by default, remote by consent and not forced by the site ## {#local-by-default-remote-by-consent}
-
-Building on [[#device-bound-by-default]]:
-
-* **Applies to:** [=user agents=].
-    Execution **SHOULD** default to on-device.
-* **Applies to:** [=user agents=].
-    Any routing of data to remote/off-device compute **SHOULD** be a user choice: opt-in and informed. 
-    Consent **MAY** be given **up front** (a setting or one-time grant) rather than on every call.
-* **Applies to:** [=specification authors=] and [=user agents=].
-    A site **SHOULD NOT** be able to **force** remote processing on the user, and common usage (calling the API with one ordinary set of options) 
-    **SHOULD NOT** reveal whether local or remote was used.
-* **Applies to:** [=specification authors=] and [=user agents=].
-    **Perfect secrecy from the site is not achievable**, and a site may have a legitimate interest: 
-    a site handling confidential data may wish to **decline** a mode that would expose that data to a remote data controller 
-    (for example, one that trains on it) and to explain why. 
-    Designs **SHOULD** let the user control the local/remote choice **and** 
-    let a site express a preference to avoid remote for its own data,
-    without letting either override the user's ultimate control.
-
-## User agency and transparency ## {#user-agency-and-transparency}
-
-<p><strong>Applies to:</strong> [=user agents=].</p>
-
-Users **SHOULD** be able to see which components are in use, control whether anything runs remotely, and manage storage, updates, and removal.
-
-Installation and updates **SHOULD NOT** violate reasonable expectations about control, storage, or network usage (for example, large downloads on a metered connection). 
-This user-facing control is generally **not script- or developer-observable**.
-It belongs to the user and the user agent, not the page, consistent with [[#origin-bound-but-not-perfectly-invisible]].
-
-## Decouple the API contract from component implementations ## {#decouple-the-api-contract}
+### Decouple the API contract from component implementations ### {#decouple-the-api-contract}
 
 <p><strong>Applies to:</strong> [=specification authors=].</p>
 
-Web-exposed APIs **SHOULD** be defined independently of any specific GUAC implementation (see [[#primary-guidance]]): describe behaviour in terms of abstract capabilities, avoid requiring a specific vendor component, and permit multiple conforming implementations.
+Specifications **SHOULD** define the behaviour of a capability
+independently of any particular component or vendor, allowing
+multiple conforming implementations.
 
-## Support progressive enhancement ## {#support-progressive-enhancement}
+Specifications **SHOULD NOT** expose component-specific
+properties or behaviour unless doing so is necessary to support
+the intended capability.
+
+Specifications **SHOULD** identify which aspects of a capability's
+behaviour need to be interoperable and which may vary between
+implementations. For capabilities with non-deterministic outputs,
+see [[#output-stability-and-interoperability]].
+
+<div class="example">
+A translation API can define how Web content requests a
+translation, specifies source and target languages, and
+handles results and errors without requiring a particular
+translation model or exposing its identity.
+</div>
+
+
+### Support progressive enhancement ### {#support-progressive-enhancement}
 
 <p><strong>Applies to:</strong> [=specification authors=].</p>
 
-Specifications **SHOULD** define fallback behaviour when a component is unavailable, and capability-detection that exposes only what is needed for UX ([[#origin-bound-but-not-perfectly-invisible]]) without excessive fingerprinting risk.
+Specifications **SHOULD** define how Web content can determine
+whether a capability is available and handle circumstances
+in which it is unavailable or not yet ready for use.
 
-GUACs **SHOULD** be optional enhancements, not required dependencies.
+Capability detection **SHOULD** expose only the information
+necessary to support appropriate user experiences and
+fallback behaviour, consistent with
+[[#origin-bound-but-not-perfectly-invisible]].
 
-## Strong security boundaries, and safely relying on shared components ## {#strong-security-boundaries}
+Where practical, Web applications should remain usable when
+a capability is unavailable. A capability's dependence on
+a particular class of component should not require Web
+content to depend on a specific implementation.
 
-<p><strong>Applies to:</strong> [=user agents=] and [=distribution providers=].</p>
 
-A GUAC is an executable/interpretable artifact the user agent relies on, so it is part of the user agent's trusted computing base. 
-Implementations **SHOULD** ensure integrity and authenticity verification, secure update channels with rollback protection, and execution within appropriate isolation.
+## Preserve origin isolation and constrain shared state ## {#preserve-the-origin-based-security-model}
 
-Because a GUAC is often **shared** across origins, and sometimes with the wider system, designs must be careful about how sharing leaks or is abused:
+<p><strong>Applies to:</strong> [=specification authors=] and
+[=user agent implementers=].</p>
 
-* **Applies to:** [=user agents=].
-    a component backed by a **shared system resource** (for example, a GPU used for on-device inference) **SHOULD** guard against cross-context leakage such as memory readback of another context's buffers;
-* **Applies to:** [=user agents=].
-    a component wrapping an **exclusive device** (for example, a microphone or a single speech engine) **SHOULD** arbitrate access so only one consumer holds it at a time.
+Sharing a component across origins should not weaken the
+Web's origin-based security model.
 
-## Constrain persistent global state ## {#constrain-persistent-global-state}
+GUACs **SHOULD NOT** grant Web content implicit access to
+data, state, or privileges associated with another origin
+or with the user agent itself.
 
-<p><strong>Applies to:</strong> [=user agents=].</p>
+Effects and derived state resulting from activity in one
+origin **SHOULD** be protected against unauthorized
+observation or influence by another origin.
 
-GUACs introduce persistent, non-origin-scoped state that **SHOULD** be bounded (threats <a href="#threat-warm-vs-cold-timing">warm-vs-cold timing</a>, 
-<a href="#threat-update-cadence-correlation">update-cadence correlation</a>, <a href="#threat-cross-origin-state-via-adaptation">cross-origin state via adaptation</a>): 
-apply storage limits and eviction, avoid exposing component state directly to Web content, and keep lifecycle events from becoming tracking signals.
+Specification authors and user agents **SHOULD** evaluate
+the potential for shared components and resources to
+introduce cross-origin information leakage, including
+<a href="#threat-warm-vs-cold-timing">shared-resource side channels</a>
+and
+<a href="#threat-cross-origin-state-via-adaptation">cross-origin influence through shared mutable state</a>.
 
-<p><strong>Applies to:</strong> [=specification authors=] and [=user agents=].</p>
 
-Unbounded, long-lived global state that is influenced by or observable to Web content is **NOT RECOMMENDED**.
+### Minimize component observability ### {#origin-bound-but-not-perfectly-invisible}
 
-## Clear lifecycle and update semantics ## {#clear-lifecycle-and-update-semantics}
+<p><strong>Applies to:</strong> [=specification authors=] and
+[=user agent implementers=].</p>
 
-<p><strong>Applies to:</strong> [=specification authors=], [=user agents=], and [=distribution providers=].</p>
+The presence and behaviour of a component may be indirectly
+observable through the capabilities it provides. In some
+circumstances, Web content also needs explicit information
+about capability availability or readiness to provide an
+effective user experience.
 
-Specifications and user agents **SHOULD** define how components are discovered and installed, how updates are delivered and validated, and how incompatible or deprecated versions are handled (threat <a href="#threat-update-cadence-correlation">update-cadence correlation</a>).
+Specifications **SHOULD** expose only the availability and
+readiness information necessary to support such experiences.
+They **SHOULD NOT** expose component identifiers, exact
+versions, or other implementation details that are not
+necessary to use the capability.
 
-For components with non-deterministic output, specifications **SHOULD** state whether output stability is required for interoperability ([[#output-stability-and-interoperability]]).
+<div class="example">
+A Web application offering a "read this to me" feature may
+need to determine whether speech synthesis is available
+immediately or requires a component download. This allows
+the application to provide appropriate feedback or offer
+an alternative.
 
-## Avoid centralized control points ## {#avoid-centralized-control-points}
+The application does not necessarily need to know the
+identity, version, or installation history of the
+underlying speech engine.
+</div>
 
-<p><strong>Applies to:</strong> [=specification authors=], [=user agents=], and [=distribution providers=].</p>
+Availability and readiness information may itself reveal
+activity in another origin, for example when a component
+becomes available because another site caused it to be
+downloaded.
 
-GUAC distribution **SHOULD NOT** introduce unnecessary centralization or vendor lock-in.
+Specification authors and user agents **SHOULD** evaluate
+both the information exposed and the circumstances under
+which it changes, taking into account
+<a href="#threat-installed-set-fingerprinting">installed-set fingerprinting</a>
+and cross-origin information leakage.
 
-Prefer designs that do not require a single distribution authority, enable multiple conforming sources, 
-let smaller implementers participate, and ensure that acquiring a component does not force disclosure of user intent to a central party beyond what is strictly necessary (threat <a href="#threat-distribution-time-disclosure">distribution-time disclosure</a>).
+Where indirect observation cannot reasonably be eliminated,
+designs **SHOULD** minimize the information that can be
+inferred.
+
+
+### Constrain persistent shared state ### {#constrain-persistent-global-state}
+
+<p><strong>Applies to:</strong> [=user agent implementers=].</p>
+
+User agents should distinguish between state associated
+with component management and state derived from use of
+a component.
+
+Component management state includes installed artifacts,
+versions, caches, and lifecycle information. Derived state
+may include information retained as a result of processing
+inputs, adaptation, or interactions with Web content.
+
+State derived from interactions with Web content **SHOULD**
+be isolated or otherwise protected against unauthorized
+cross-origin observation and influence.
+
+Component management state **SHOULD** be evaluated for its
+potential to introduce fingerprinting and cross-origin
+side channels. Installation, updates, caching, and eviction
+**SHOULD NOT** unnecessarily expose tracking signals to
+Web content.
+
+User agents **SHOULD** apply appropriate limits to the
+storage and resource consumption associated with persistent
+shared state.
+
+<p><strong>Applies to:</strong> [=specification authors=] and
+[=user agent implementers=].</p>
+
+Unbounded, long-lived shared state that can be influenced
+by or observed through Web content is **NOT RECOMMENDED**.
+
+For additional considerations concerning state derived
+through machine learning, see
+[[#machine-learning-components]].
+
+
+## Preserve the device trust boundary ## {#device-bound-by-default}
+
+<p><strong>Applies to:</strong> [=specification authors=] and
+[=user agent implementers=].</p>
+
+One benefit of GUACs is that they can enable capabilities
+without requiring user data to be disclosed to remote
+services.
+
+Where a capability can be provided locally, user agents
+**SHOULD** favour implementations that keep input data,
+processing, and derived state within the user's device
+boundary.
+
+Local execution alone does not guarantee that information
+remains on the device. Designs should also consider the
+handling of inputs, outputs, derived state, and any
+associated telemetry.
+
+The device boundary is the default trust boundary, but
+other execution models may be appropriate. For example,
+a user may choose a remote processing service, or a user
+agent may be implemented as a streaming or thin client.
+
+Such execution models introduce additional considerations
+concerning transparency, data disclosure, and user control.
+
+
+### Remote processing and informed user choice ### {#local-by-default-remote-by-consent}
+
+<p><strong>Applies to:</strong> [=user agent implementers=].</p>
+
+Routing user data to remote processing services **SHOULD**
+be an informed and meaningful user choice.
+
+User agents **SHOULD** provide appropriate transparency
+about remote processing, including the disclosure of data
+beyond the user's device and the parties responsible for
+that processing.
+
+Consent **MAY** be established in advance, for example
+through a user setting or a previously granted permission,
+rather than requiring a separate decision for every
+invocation of a capability.
+
+<p><strong>Applies to:</strong> [=specification authors=] and
+[=user agent implementers=].</p>
+
+Web APIs **SHOULD NOT** allow sites to force users to
+disclose data to a remote processing provider.
+
+Ordinary use of a capability **SHOULD NOT** unnecessarily
+reveal the user's choice of local or remote processing
+to Web content.
+
+However, a site may have legitimate confidentiality or
+data-handling requirements that affect whether it can
+use a remotely provided capability.
+
+<div class="example">
+A Web application handling confidential documents may
+need to avoid invoking a capability if doing so would
+disclose document contents to an external processing
+provider.
+
+This is distinct from requiring the user to use a
+particular remote processing provider.
+</div>
+
+Specifications **SHOULD** consider how sites can decline
+to use a capability under such circumstances without
+overriding the user's preferences or forcing a particular
+processing arrangement.
+
+Information exposed to Web content about processing
+arrangements **SHOULD** be limited to what is necessary
+to support legitimate application requirements and
+evaluated for its potential to introduce fingerprinting
+or cross-origin information leakage.
+
+These recommendations address risks associated with
+<a href="#threat-remote-processing-disclosure">remote processing disclosure</a>.
+
+
+## Preserve user agency and support responsible component management ## {#user-agency-and-transparency}
+
+<p><strong>Applies to:</strong> [=user agent implementers=].</p>
+
+Users **SHOULD** have appropriate transparency and meaningful
+control over capabilities that rely on GUACs, including
+their use of device resources, storage, network access,
+and remote processing.
+
+Where relevant to users' decisions, user agents **SHOULD**
+provide information and controls concerning component
+installation, updates, and removal.
+
+These controls may be presented in terms of the capabilities
+available to the user rather than the individual software
+artifacts that implement them.
+
+Installation and updates **SHOULD NOT** violate users'
+reasonable expectations concerning storage, network usage,
+or control over their devices.
+
+<div class="example">
+A user agent may allow a user to manage downloaded
+translation capabilities by language, without requiring
+the user to understand which models or other software
+artifacts provide those capabilities.
+
+Similarly, a user agent should take account of a user's
+network preferences before initiating a large component
+download over a metered connection.
+</div>
+
+User-facing controls and configuration choices **SHOULD NOT**
+be unnecessarily exposed to Web content, consistent with
+[[#origin-bound-but-not-perfectly-invisible]].
+
+
+### Define appropriate lifecycle and update semantics ### {#clear-lifecycle-and-update-semantics}
+
+The lifecycle of a component and the observable lifecycle
+of the capability it provides are related but distinct.
+Specifications need not prescribe the former in order to
+define the latter.
+
+<p><strong>Applies to:</strong> [=specification authors=].</p>
+
+Specifications **SHOULD** define the observable behaviour
+of a capability when it becomes available, changes, or
+becomes unavailable, including relevant error and fallback
+behaviour.
+
+Specifications **SHOULD NOT** prescribe component discovery,
+installation, versioning, or update mechanisms unless those
+mechanisms are necessary to define interoperable behaviour
+of the capability.
+
+<p><strong>Applies to:</strong> [=user agent implementers=] and
+[=distribution providers=].</p>
+
+User agents and distribution providers **SHOULD** establish
+appropriate component lifecycle management practices,
+including discovery, installation, update delivery,
+integrity verification, and the handling of incompatible
+or deprecated components.
+
+Component lifecycle management **SHOULD** respect users'
+reasonable expectations and provide appropriate controls
+over resource consumption and component availability.
+
+Lifecycle events **SHOULD NOT** unnecessarily expose
+implementation details or create tracking signals,
+including those associated with
+<a href="#threat-update-cadence-correlation">update-cadence correlation</a>.
+
+
+## Ensure component integrity and execution isolation ## {#strong-security-boundaries}
+
+GUACs are software artifacts on which the user agent relies
+to provide capabilities. A compromised component or
+inadequately isolated execution environment may undermine
+the security and privacy properties of those capabilities.
+
+The management and execution models described in
+[[#architectural-and-trust-models]] influence where
+security controls can be enforced and which parties are
+responsible for enforcing them.
+
+
+### Component provenance and integrity ### {#component-provenance-and-integrity}
+
+<p><strong>Applies to:</strong> [=user agent implementers=] and
+[=distribution providers=].</p>
+
+Implementations and component distribution mechanisms
+**SHOULD** provide appropriate authenticity and integrity
+verification, secure update channels, and protection
+against unauthorized rollback to vulnerable component
+versions.
+
+User agents **SHOULD** establish appropriate trust
+relationships with component developers and distribution
+providers, taking into account the privileges afforded to
+components and the consequences of compromise.
+
+These recommendations address
+<a href="#threat-supply-chain-compromise">supply-chain compromise</a>.
+
+
+### Safe use of shared execution resources ### {#safe-use-of-shared-resources}
+
+<p><strong>Applies to:</strong> [=user agent implementers=].</p>
+
+Components **SHOULD** execute within environments that
+provide appropriate isolation and access controls.
+
+Where components share execution resources across origins
+or with other parts of the system, user agents **SHOULD**
+protect against unauthorized access to data, cross-context
+information leakage, and interference with the availability
+of capabilities.
+
+Where access to a device or resource is exclusive, user
+agents **SHOULD** arbitrate access to preserve security,
+privacy, and appropriate availability.
+
+<div class="example">
+A component using a shared GPU for on-device inference
+needs to prevent unauthorized access to memory associated
+with other execution contexts.
+
+A component using an exclusive speech engine or device
+needs appropriate access arbitration to prevent one
+consumer from interfering with another.
+</div>
+
+User agents **SHOULD** manage shared resource consumption
+to prevent one origin from monopolizing resources or
+unreasonably degrading capabilities available to other
+origins or to the user agent itself.
+
+These recommendations address both
+<a href="#threat-warm-vs-cold-timing">shared-resource side channels</a>
+and
+<a href="#threat-shared-resource-contention">shared-resource contention</a>.
+
+
+## Avoid unnecessary centralization ## {#avoid-centralized-control-points}
+
+<p><strong>Applies to:</strong> [=specification authors=].</p>
+
+Specifications **SHOULD NOT** require dependence on a
+particular component vendor or distribution authority
+unless such a dependency is essential to the capability
+and its architectural implications have been addressed.
+
+Web capabilities **SHOULD** be implementable by multiple
+independent parties without unnecessary barriers to
+participation.
+
+<p><strong>Applies to:</strong> [=user agent implementers=] and
+[=distribution providers=].</p>
+
+Component distribution mechanisms **SHOULD NOT** introduce
+unnecessary centralization or vendor lock-in.
+
+Where appropriate, designs should accommodate multiple
+component sources while maintaining the authenticity,
+integrity, and compatibility requirements of the user
+agent.
+
+Acquiring or updating a component **SHOULD NOT** require
+unnecessary disclosure of information about the user's
+identity, activities, or intended use of the capability
+to a component developer, distribution provider, or
+other external party.
+
+These considerations address
+<a href="#threat-distribution-time-disclosure">distribution-time disclosure</a>
+while supporting the ability of independent implementers,
+including smaller implementers, to participate in the
+Web ecosystem.
 
 # Machine learning components # {#machine-learning-components}
 
-<p><strong>Applies to:</strong> [=specification authors=] and [=user agents=].</p>
+<p><strong>Applies to:</strong> [=specification authors=] and [=user agent implementers=].</p>
+Machine learning components can introduce additional architectural considerations arising from 
+data-dependent behaviour, adaptation, retained state, and variability in outputs.
 
-ML models used as GUACs have properties (such as non-determinism, data dependence, and potential implicit state) that stress origin isolation, predictability, privacy, and interoperability. 
-ML-based GUACs **SHOULD** be designed conservatively, with **inference-only behaviour as the default**.
+The following guidance supplements the general architectural guidance in this Finding, with 
+particular attention to origin isolation, privacy, user agency, and interoperability.
 
-## Inference-first design ## {#inference-first-design}
 
-<p><strong>Applies to:</strong> [=specification authors=] and [=user agents=].</p>
+## Training, adaptation, and derived state ## {#inference-first-design}
 
-On-device training, fine-tuning, or personalization is **NOT RECOMMENDED** by default and **SHOULD NOT** be enabled unless a strong use case is demonstrated and the constraints in [[#training-and-adaptation-exceptional-case]] are met.
+<!--These three subsections contain useful and complementary guidance, but I think they would benefit from being brought together. Inference-first design establishes the default, bounded state addresses the associated architectural risks, and training and adaptation describes the conditions under which departures from that default may be appropriate. Grouping them makes that relationship more explicit and reduces repetition. I have also tried to distinguish personalization from modification of shared model state, as not all approaches to personalization necessarily introduce the same architectural risks. The intent is to preserve the privacy-protective defaults in the existing guidance while making them more precise and applicable across different implementation approaches.-->
 
-## Bounded and non-observable state ## {#bounded-and-non-observable-state}
+<p><strong>Applies to:</strong> [=specification authors=] and
+[=user agent implementers=].</p>
 
-<p><strong>Applies to:</strong> [=user agents=].</p>
+Machine learning components **SHOULD** default to inference
+without modifying shared model state in response to interactions
+with Web content.
 
-Model state **SHOULD NOT** expose or encode information observable across origins; outputs **SHOULD NOT** reveal previously processed inputs; 
-data derived from one origin **SHOULD NOT** influence behaviour observable by another (threat <a href="#threat-cross-origin-state-via-adaptation">cross-origin state via adaptation</a>); 
-adaptation or caching **SHOULD** be per-origin-isolated or non-observable.
+Training, fine-tuning, adaptation, and personalization may
+provide valuable capabilities, but can also introduce persistent
+state that reflects previous interactions. The architectural
+risks depend on how that state is created, retained, isolated,
+and used across contexts.
 
-## Training and adaptation (exceptional case) ## {#training-and-adaptation-exceptional-case}
+Personalization does not necessarily require modification of
+model state. Where practical, designs should favour approaches
+that provide the intended capability without modifying shared
+model state or introducing unnecessary persistent state.
 
-<p><strong>Applies to:</strong> [=specification authors=] and [=user agents=].</p>
+<div class="example">
+A language assistance capability may adapt its responses using
+contextual information associated with a particular origin or
+user preference without modifying the underlying shared model.
+</div>
 
-Where enabled, on-device training/adaptation **SHOULD** preserve origin isolation, minimise data retention, be explicitly user-controlled (opt-in, resettable, transparent, consistent with [[#local-by-default-remote-by-consent]], 
-where any off-device element requires consent), and avoid unbounded output variability. 
-If these cannot be met, training **SHOULD NOT** be supported.
+
+### Protection of derived state ### {#bounded-and-non-observable-state}
+
+<p><strong>Applies to:</strong> [=specification authors=] and
+[=user agent implementers=].</p>
+
+State derived from the use of machine learning components
+**SHOULD** be protected against unauthorized observation
+and influence across origins, consistent with
+[[#preserve-the-origin-based-security-model]] and
+[[#constrain-persistent-global-state]].
+
+Specifications and implementations **SHOULD** consider
+whether model outputs, adaptation, caching, or other retained
+state could disclose sensitive information from previous
+interactions or allow activity in one origin to influence
+behaviour observable by another.
+
+In particular:
+
+* Model outputs **SHOULD NOT** disclose sensitive information
+    from previous interactions outside the context in which
+    that information was provided or intended to be used.
+* Data derived from interactions with one origin **SHOULD NOT**
+    influence behaviour observable by another origin without
+    appropriate authorization and safeguards.
+* State associated with adaptation, personalization, and
+    caching **SHOULD** be isolated by origin or otherwise
+    protected against unauthorized observation and influence.
+* Retention of derived state **SHOULD** be limited to what
+    is necessary to support the intended capability.
+
+These recommendations address
+<a href="#threat-local-inference-leakage">sensitive information leakage through retained state</a>
+and
+<a href="#threat-cross-origin-state-via-adaptation">cross-origin influence through shared mutable state</a>.
+
+
+### Conditions for training and adaptation ### {#training-and-adaptation-exceptional-case}
+
+<p><strong>Applies to:</strong> [=specification authors=] and
+[=user agent implementers=].</p>
+
+Training or adaptation of shared model state in response
+to interactions with Web content is **NOT RECOMMENDED**
+by default.
+
+Where a capability relies on such training or adaptation,
+specification authors **SHOULD** establish the benefits
+to users and consider whether those benefits can be
+achieved without modifying shared model state.
+
+Where training or adaptation is supported, specifications
+and implementations **SHOULD** ensure that:
+
+* Origin isolation and the protections for derived state
+    described above are preserved.
+* Data collection and retention are minimized.
+* Users are provided with appropriate transparency and
+    meaningful control, including informed opt-in and the
+    ability to disable or reset learned behaviour.
+* The scope and effects of resetting learned behaviour
+    are clear to the user.
+* Any off-device processing or disclosure is consistent
+    with [[#local-by-default-remote-by-consent]].
+* Changes in model behaviour remain consistent with the
+    capability's specified interoperability guarantees;
+    see [[#output-stability-and-interoperability]].
+
+Where these protections cannot be provided, training or
+adaptation of shared model state **SHOULD NOT** be supported.
 
 ## Output stability and interoperability ## {#output-stability-and-interoperability}
 
 <p><strong>Applies to:</strong> [=specification authors=].</p>
+
+Specifications **SHOULD** identify the aspects of a capability's behavior that need to be interoperable across implementations, distinguishing API semantics from implementation-dependent outputs.
+
+Where outputs are nondeterministic or vary in quality, specifications **SHOULD** describe the applicable guarantees and limitations. Conformance and interoperability testing should account for permitted variation.
+
+Specifications **SHOULD** avoid creating dependencies on the exact outputs of a particular model or vendor implementation.
 
 Specifications **SHOULD** ensure API behaviour is stable across user agents and over time, that output variability is bounded and does not break application logic, and that implementation differences do not cause incompatible behaviour.
 
@@ -614,7 +1086,7 @@ A vendor's exact model output **SHOULD NOT** become part of the Web compatibilit
 
 ## External participation, resources, robustness, and privacy ## {#external-participation-resources-robustness-privacy}
 
-<p><strong>Applies to:</strong> [=user agents=].</p>
+<p><strong>Applies to:</strong> [=user agent implementers=].</p>
 
 * **External participation** (for example, federated learning): opt-in and user-controlled; updates leaving the device protected against reconstruction/inference; no mandatory dependency on centralized infrastructure.
 
@@ -627,28 +1099,119 @@ A vendor's exact model output **SHOULD NOT** become part of the Web compatibilit
 
 * **User agency:** provide visibility into ML components, allow disabling where feasible, and provide controls to reset learned/adaptive behaviour.
 
-# Considerations (interoperability, i18n, accessibility) # {#considerations-interoperability-i18n-accessibility}
+# Cross-cutting architectural considerations # {#considerations-interoperability-i18n-accessibility}
 
-**Interoperability.**
+Interoperability, internationalization, and accessibility are
+cross-cutting considerations that apply throughout the architectural
+guidance in this Finding. The following recommendations highlight
+additional considerations relevant to capabilities that rely on GUACs.
 
-<p><strong>Applies to:</strong> [=specification authors=] and [=user agents=].</p>
 
-APIs **SHOULD** behave consistently across implementations regardless of the underlying component; differences in model quality **SHOULD NOT** break application logic; test with tolerance where strict determinism is infeasible.
+## Interoperability ## {#guac-interoperability}
 
-**Internationalization.**
+<p><strong>Applies to:</strong> [=specification authors=] and
+[=user agent implementers=].</p>
 
-<p><strong>Applies to:</strong> [=specification authors=].</p>
+Consistent with [[#decouple-the-api-contract]], specifications
+**SHOULD** identify which aspects of a capability's behaviour
+need to be interoperable across implementations and which may
+vary depending on the underlying component.
 
-Many GUACs are language/locale-bound (translation, speech, OCR). 
-Specifications **SHOULD** avoid privileging a few languages/scripts, define graceful behaviour when no model exists for a user's language, and ensure locale availability does not become an outsized fingerprint 
-(a rare-language model is highly identifying — a special case of <a href="#threat-installed-set-fingerprinting">installed-set fingerprinting</a>).
+Specifications **SHOULD** define interoperable API semantics,
+including relevant input constraints, output formats, error
+conditions, and availability behaviour.
 
-**Accessibility.**
+Where the quality or content of outputs may vary between
+implementations, specifications **SHOULD** describe the
+applicable behavioural guarantees and limitations so that
+Web applications can accommodate such variation.
 
-<p><strong>Applies to:</strong> [=specification authors=] and [=user agents=].</p>
+Conformance and interoperability testing **SHOULD** account
+for permitted variation without requiring identical outputs
+where strict determinism is neither feasible nor necessary.
 
-GUACs such as accessibility models should widen, not narrow, equitable access: usable across diverse abilities, conformant with [[WCAG21]]/[[WAI-ARIA-1.2]], consistent across platforms, and user-customizable. 
-Where accessibility and privacy conflict, document the trade-off.
+For additional considerations specific to machine learning
+components, see [[#output-stability-and-interoperability]].
+
+
+## Internationalization ## {#guac-internationalization}
+
+<p><strong>Applies to:</strong> [=specification authors=] and
+[=user agent implementers=].</p>
+
+Many capabilities that rely on GUACs are language- or
+locale-dependent, including translation, speech recognition,
+speech synthesis, and optical character recognition.
+
+Specifications **SHOULD** accommodate diverse languages,
+scripts, and locales without unnecessarily constraining
+implementations to a particular set.
+
+Specifications **SHOULD** define appropriate behaviour when
+a requested language, script, or locale is unsupported or
+when the necessary capability is not yet available.
+
+User agents **SHOULD** consider the needs of users of
+underrepresented languages and scripts when providing and
+managing these capabilities.
+
+Information exposed to Web content about language and locale
+availability **SHOULD** be limited to what is necessary to
+support the intended capability, consistent with
+[[#origin-bound-but-not-perfectly-invisible]].
+
+<div class="example">
+A translation capability may need to indicate whether a
+requested language pair is supported or available for
+immediate use. Exposing the complete set of installed
+language resources, however, may reveal substantially
+more information about the user than is necessary.
+
+The presence of resources for an uncommon language may
+contribute significantly to
+<a href="#threat-installed-set-fingerprinting">installed-set fingerprinting</a>.
+</div>
+
+
+## Accessibility ## {#guac-accessibility}
+
+<p><strong>Applies to:</strong> [=specification authors=] and
+[=user agent implementers=].</p>
+
+Capabilities that rely on GUACs can improve accessibility
+through features such as speech recognition, speech synthesis,
+captioning, translation, and image description. Their design
+should widen, rather than narrow, equitable access to the Web.
+
+Specifications and implementations **SHOULD** consider the
+needs of users with diverse abilities, including how these
+capabilities interact with assistive technologies, user
+preferences, and existing accessibility mechanisms.
+
+Web-facing interfaces and user interfaces associated with
+these capabilities **SHOULD** support applicable accessibility
+requirements and guidance, including [[WCAG21]] and
+[[WAI-ARIA-1.2]], where relevant.
+
+User agents **SHOULD** consider the accessibility of controls
+for component acquisition, availability, configuration,
+and removal, consistent with
+[[#user-agency-and-transparency]].
+
+Specifications and implementations **SHOULD** consider
+the consequences for accessibility when a capability is
+unavailable, including differences in component availability
+across platforms, languages, and device configurations.
+
+Where accessibility requirements introduce additional
+privacy considerations, specification authors and user
+agents **SHOULD** investigate approaches that preserve both
+accessibility and privacy, minimizing and documenting any
+remaining trade-offs.
+
+Users should not be unnecessarily required to disclose
+additional personal information or accept remote processing
+in order to obtain accessible experiences.
 
 # Conclusion # {#conclusion}
 
@@ -658,6 +1221,13 @@ keep effects origin-bound while treating availability as an intentional, minimal
 Future specifications that rely on GUACs are expected to address these points explicitly during design and review.
 
 # Open questions # {#open-questions}
+There is not yet agreement on the name. 
+"Global User Agent Component" tries to capture two ideas: the component is **shared** (across origins and/or features, not private to one) and it is **managed globally** at the user-agent or OS level rather than per-site.
+
+There is also a real question of whether the load-bearing property is **updatable** (can be updated out of band) or **separable** (can be detached from the browser at all). 
+The two usually travel together, but "separable" implies something subtly different, and the distinction matters for older subsystems (for example, speech engines that predate a given install but could in principle be updated later). 
+This Finding keys its definition on *independent updatability relative to the user agent's* [significant version](https://wicg.github.io/ua-client-hints/#user-agent-significant-version) and flags separability where it differs. 
+The exact name is an [[#open-questions|open question]].
 
 1. **The name, and whether we need the concept at all.**
     One view (Cáceres): don't reify these — treat them as things the OS/browser provides and simply *don't build your API around them*.
@@ -674,6 +1244,7 @@ Future specifications that rely on GUACs are expected to address these points ex
 6. **Observability vs. uniformity**: how much availability/readiness must be exposed for good UX without becoming a fingerprint or a cross-origin channel?
 7. **Warm-model timing (<a href="#threat-warm-vs-cold-timing">warm-vs-cold timing</a>)**: a mitigation that preserves the performance benefit that motivates sharing.
 8. **Decentralised distribution (<a href="#threat-distribution-time-disclosure">distribution-time disclosure</a>)**: multi-source, privacy-preserving distribution without a single authority.
+
 
 # Acknowledgements # {#acknowledgements}
 
