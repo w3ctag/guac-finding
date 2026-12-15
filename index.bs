@@ -18,24 +18,20 @@ Abstract:
   delivered and updated independently of the user agent's release
   cycle, shared across features or origins, and often downloaded
   after the user agent is installed.
-
   This Finding calls that class of component a Global User Agent
   Component (GUAC), describes the architectural and trust models
   under which such components operate, sets out a security and
   privacy threat model, and gives architectural guidance for
   designing Web features that depend on them.
-
   The central recommendation of this Finding is to design Web APIs around capabilities rather than 
   the components that implement them, allowing for independent and interchangeable implementations. 
   The supporting guidance addresses preserving origin isolation, minimizing the exposure of shared 
   component state, keeping processing and derived state on the user's device by default, and ensuring 
   that users retain meaningful control over component management and execution.
-
   The Finding recognizes that these objectives must be balanced against legitimate requirements for 
   usability, accessibility, and implementation flexibility. It describes how these requirements can 
   be accommodated while preserving the Web's architectural principles, including privacy, 
   interoperability, and decentralization.
-
 Complain About: accidental-2119 yes, missing-example-ids yes
 Assume Explicit For: on
 Die On: lint
@@ -48,7 +44,9 @@ Boilerplate: conformance no
 This Finding provides architectural guidance for three audiences:
 
 * <dfn>specification authors</dfn>: authors and editors of Web specifications that expose capabilities provided by GUACs or otherwise depend on them.
-* <dfn>user agents implementers</dfn>: browser and, where relevant, operating system implementers responsible for the integration and management of GUACs.
+
+* <dfn>user agent implementers</dfn>: browser and, where relevant, operating system implementers responsible for the integration and management of GUACs.
+
 * <dfn>distribution providers</dfn>: parties responsible for distributing or hosting GUAC artifacts.
 
 Where guidance is directed at a particular audience, an "Applies to" label identifies that audience. The label applies to the guidance that follows until the next audience label or section heading.
@@ -69,12 +67,14 @@ Browsers and operating systems increasingly rely on software components that are
 
 These components allow the platform to evolve more rapidly and enable capabilities that might otherwise require substantial downloads by individual websites or reliance on remote services. However, their shared nature and independent lifecycle introduce architectural risks. Without appropriate safeguards, they can expand the fingerprinting surface, create cross-origin side channels, introduce persistent shared state, concentrate control in component distribution systems, and undermine user agency.
 
-
 Managing these components at the user agent or operating system level can provide several benefits to users:
 
 - Reduced duplication of software downloads, storage, and other resource requirements across websites.
+
 - Improvements to capabilities without requiring a new browser release.
+
 - Local processing of data that might otherwise be sent to remote services.
+
 - More consistent experiences across websites, including opportunities to improve accessibility.
 
 The architectural challenge is to realize these benefits without compromising privacy, security, user agency, interoperability, or decentralization.
@@ -86,13 +86,14 @@ guidance are relevant.
 
 The term Global User Agent Component reflects two characteristics: the component is shared across features or origins, and it is managed at the user agent or operating system level rather than by individual websites. This Finding uses independent updatability as a defining characteristic, while recognizing that separability and independent updatability are not necessarily equivalent.
 
-
 # What is a Global UA Component? # {#what-is-a-global-ua-component}
 
 A **Global User Agent Component** is a software artifact, such as a model, codec, language pack, dataset, or engine, that has all of the following characteristics:
 
 - **Platform-managed:** The artifact is delivered to and managed on the user's device by the user agent or operating system, rather than by an individual Web origin.
+
 - **Independently updatable:** The artifact can be delivered or updated independently of the user agent's release cycle.
+
 - **Shared:** A single installed instance supports multiple features or can be used or observed by multiple Web origins.
 
 Component size, hardware acceleration, and the use of machine learning are not defining characteristics.
@@ -113,14 +114,19 @@ Two clusters are already in TAG review: the [Translator / language-detector API]
 
 * **Pure OS/hardware API bindings**: Web APIs over an OS subsystem or device (Bluetooth, USB, sensors, clipboard, platform authenticator, geolocation) with no discrete artifact delivered to the device.
     *(Fails the precondition, a binding, not a component.)*
+
 * **Purely remote/cloud services**: a server-side model or endpoint the browser merely calls (e.g. a cloud grammar checker).
     *(Fails the precondition, nothing is delivered to or managed on the device.)*
+
 * **Per-user data**: the autofill store, saved credentials, history.
     *(Fails the precondition, user data, not a shared delivered component.)*
+
 * **Per-site scripts and service-worker assets**: provided by a Web origin.
     *(Fails the precondition, origin-provided, not UA/OS-managed.)*
+
 * **Built-in / lockstep-updated features**: updated only with the browser binary.
     *(Does not meet the independently updatable criterion.)*
+
 * **A single feature's private module**: a delivered component used by only one feature and unreachable by origins.
     *(Does not meet the shared criterion.)*
 
@@ -131,6 +137,7 @@ The applicability of this guidance is not limited to components that meet the de
 For example:
 
 - Safe Browsing data and root certificate stores illustrate how independently updated, shared components can affect behavior observable by Web content without being directly exposed through Web APIs.
+
 - Built-in voice capabilities may rely on components integrated into the operating system, independently updated engines, or remote services. These different implementation approaches introduce different architectural considerations, regardless of whether the underlying components meet the definition of a GUAC.
 
 Where a component does not meet all the defining criteria, specification authors and implementers should consider which aspects of this guidance are relevant to the architectural risks it introduces.
@@ -145,7 +152,7 @@ Specification authors and user agent implementers should consider both direct an
 
 Guidance concerning provenance, supply-chain integrity, secure updates, lifecycle management, decentralized distribution, and user transparency and control remains relevant regardless of whether the component is directly exposed through a Web API. Similarly, guidance concerning remote processing and user consent may apply to internal user agent features, such as a blocklist that performs real-time server lookups.
 
-## The primary guidance: design around the capability, not the component ## {#primary-guidance}
+## The primary guidance: design around the capability, not the component ## {#the-primary-guidance}
 
 <p><strong>Applies to:</strong> [=specification authors=].</p>
 
@@ -165,7 +172,6 @@ Designing for component substitutability from the outset supports independent im
 ## Management models ## {#management-models}
 
 <p><strong>Applies to:</strong> [=user agent implementers=].</p>
-
 
 GUACs can be managed by the operating system, by the user agent, or through a combination of the two. The management model influences who controls the component lifecycle, where security and privacy controls are enforced, and how consistently the capability can be provided across platforms.
 
@@ -227,7 +233,6 @@ Regardless of how a component is managed or where it executes, user agents shoul
 
 The following diagram illustrates these logical trust boundaries and data flows. It does not prescribe a particular implementation architecture. By default, processing and derived state remain within the user's device boundary, subject to the user-controlled exceptions described in the architectural guidance.
 
-
 <!--<figure id="fig-trust-boundary">
   <img src="guc_trust_boundary_data_flow.svg" alt="Trust boundary and data flow diagram showing OS-provided and UA-managed components passing through a global API gate to web origins." width="100%">
   <figcaption>Figure 1: Trust boundary and data flow for Global User Agent Components.</figcaption>
@@ -235,7 +240,6 @@ The following diagram illustrates these logical trust boundaries and data flows.
 
 <figure id="fig-trust-boundary">
   <figcaption id="fig-caption">Trust boundary and data flow for Global UA Components.</figcaption>
-
   <svg width="100%" viewBox="15 15 650 440" role="img" aria-labelledby="fig-caption" 
   aria-describedby="fig-description" xmlns="http://www.w3.org/2000/svg">
     <defs>
@@ -244,7 +248,6 @@ The following diagram illustrates these logical trust boundaries and data flows.
         stroke-linejoin="round" class="arrow-head"/>
       </marker>
     </defs>
-
     <style>
       /* --- Default (Light Mode) Styling --- */
       .svg-font { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
@@ -253,97 +256,77 @@ The following diagram illustrates these logical trust boundaries and data flows.
       .device-border { stroke: #111827; stroke-width: 2.5; stroke-dasharray: 8 6; fill: none; }
       .device-title { fill: #111827; font-size: 14px; font-weight: 700; }
       .device-subtitle { fill: #374151; font-size: 12px; font-weight: 500; }
-
       /* Connectors and text */
       .flow-line { stroke: #111827; stroke-width: 1.75; }
       .arrow-head { stroke: #111827; }
       .label-text { fill: #111827; font-size: 12px; font-weight: 500; }
-
       /* Trusted Components: Solid 3px border */
       .trusted-box { fill: #E1F5EE; stroke: #064E3B; stroke-width: 3; }
       .trusted-title { fill: #064E3B; font-size: 14px; font-weight: 700; }
       .trusted-sub { fill: #085041; font-size: 12px; font-weight: 600; }
-
       /* Policy Enforcement Gate: Dashed 3.5px border */
       .gate-box { fill: #FEF3C7; stroke: #78350F; stroke-width: 3.5; stroke-dasharray: 8 4; }
       .gate-title { fill: #78350F; font-size: 14px; font-weight: 700; }
       .gate-sub { fill: #92400E; font-size: 12px; font-weight: 600; }
-
       /* Origin boxes */
       .origin-box { fill: #F3F4F6; stroke: #374151; stroke-width: 1.5; }
       .origin-title { fill: #111827; font-size: 14px; font-weight: 600; }
-
       /* --- Dark Mode Overrides --- */
       @media (prefers-color-scheme: dark) {
         .device-border { stroke: #E5E7EB; }
         .device-title { fill: #F9FAFB; }
         .device-subtitle { fill: #D1D5DB; }
-
         .flow-line { stroke: #F3F4F6; }
         .arrow-head { stroke: #F3F4F6; }
         .label-text { fill: #F9FAFB; }
-
         .trusted-box { fill: #064E3B; stroke: #34D399; stroke-width: 3; }
         .trusted-title { fill: #ECFDF5; }
         .trusted-sub { fill: #A7F3D0; }
-
         .gate-box { fill: #78350F; stroke: #FBBF24; stroke-width: 3.5; stroke-dasharray: 8 4; }
         .gate-title { fill: #FFFBEB; }
         .gate-sub { fill: #FDE68A; }
-
         .origin-box { fill: #1F2937; stroke: #9CA3AF; stroke-width: 1.5; }
         .origin-title { fill: #F9FAFB; }
       }
     </style>
-
     <!-- Outer Device boundary (Height adjusted to exclude Origins) -->
     <rect x="40" y="44" width="600" height="230" rx="16" class="device-border"/>
     <text x="58" y="66" class="svg-font device-title" dominant-baseline="central">Device boundary (default)</text>
     <text x="335" y="84" class="svg-font device-subtitle" text-anchor="middle" dominant-baseline="central">User-agent trusted computing base</text>
-
     <!-- OS-provided GUAC -->
     <rect x="70" y="98" width="250" height="56" rx="8" class="trusted-box"/>
     <text x="195" y="118" class="svg-font trusted-title" text-anchor="middle" dominant-baseline="central">OS-provided GUAC</text>
     <text x="195" y="138" class="svg-font trusted-sub" text-anchor="middle" dominant-baseline="central">e.g. hardware codec</text>
-
     <!-- UA-managed GUAC -->
     <rect x="350" y="98" width="250" height="56" rx="8" class="trusted-box"/>
     <text x="475" y="118" class="svg-font trusted-title" text-anchor="middle" dominant-baseline="central">UA-managed GUAC</text>
     <text x="475" y="138" class="svg-font trusted-sub" text-anchor="middle" dominant-baseline="central">e.g. on-device model</text>
-
     <!-- Flow lines down to Gate -->
     <line x1="195" y1="156" x2="195" y2="196" class="flow-line" marker-end="url(#arrow)"/>
     <line x1="475" y1="156" x2="475" y2="196" class="flow-line" marker-end="url(#arrow)"/>
-
     <!-- Policy Enforcement Gate -->
     <rect x="70" y="200" width="530" height="54" rx="8" class="gate-box"/>
     <text x="335" y="220" class="svg-font gate-title" text-anchor="middle" dominant-baseline="central">Global component API gate</text>
     <text x="335" y="240" class="svg-font gate-sub" text-anchor="middle" dominant-baseline="central">integrity · isolation · origin-scoping · I/O sanitization</text>
-
     <!-- Bi-directional flow between Gate and Origins (Lines extended by 30px) -->
     <line x1="335" y1="256" x2="335" y2="335" class="flow-line" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
     
     <!-- Text moved down by 20px to cleanly avoid the device boundary border -->
     <text x="352" y="295" class="svg-font label-text" dominant-baseline="central">origin-scoped I/O · availability is queryable</text>
     <text x="335" y="338" class="svg-font label-text" text-anchor="middle" dominant-baseline="central">Web content / origins</text>
-
     <!-- Origin boxes (Pushed down by 30px) -->
     <rect x="150" y="348" width="170" height="40" rx="8" class="origin-box"/>
     <text x="235" y="368" class="svg-font origin-title" text-anchor="middle" dominant-baseline="central">Origin A</text>
-
     <rect x="350" y="348" width="170" height="40" rx="8" class="origin-box"/>
     <text x="435" y="368" class="svg-font origin-title" text-anchor="middle" dominant-baseline="central">Origin B</text>
-
     <!-- Legend (Pushed down by 30px) -->
     <!-- Trusted UA components: solid 3px border -->
     <rect x="150" y="418" width="16" height="12" rx="3" class="trusted-box"/>
     <text x="174" y="424" class="svg-font label-text" dominant-baseline="central">Trusted UA components (solid border)</text>
-
     <!-- Policy enforcement: dashed 3.5px border -->
     <rect x="390" y="418" width="16" height="12" rx="3" class="gate-box"/>
     <text x="414" y="424" class="svg-font label-text" dominant-baseline="central">Policy enforcement (dashed border)</text>
   </svg>
-
   <details>
     <summary>Description of Figure 1</summary>
     <div id="fig-description">
@@ -360,12 +343,7 @@ The following diagram illustrates these logical trust boundaries and data flows.
   </details>
 </figure>
 
-
-
-
-
 # Security and privacy threat model # {#privacy-threat-model}
-
 
 <p><strong>Applies to:</strong> [=specification authors=],
 [=user agent implementers=].</p>
@@ -510,7 +488,7 @@ management model.
 
 <!--There is a lot of good material in this section, and the individual recommendations are generally useful. I think the challenge is less with the substance of the guidance than with how it is organised. There are eleven subsections, some addressing architectural principles, some addressing implementation mechanisms, and some addressing exceptions to other recommendations. Presenting them at the same level makes it difficult to see how they relate to and reinforce one another. I suggest reorganising the section around a smaller set of architectural objectives, bringing related recommendations together and making the relationship between the principles, their practical application, and their exceptions more explicit. This would also help connect the guidance more directly to the preceding threat model and reinforce the central recommendation to design around capabilities rather than components. My proposed text is intended to preserve the considerable work that has gone into developing these recommendations while making the guidance easier for specification authors and implementers to understand and apply.-->
 
-*Each item states its intended strength and audience; see [[#how-to-read-this-document]].*
+\*Each item states its intended strength and audience; see [[#how-to-read-this-document]].\*
 
 The following guidance addresses the architectural implications
 of integrating GUACs into the Web platform, including the risks
@@ -527,7 +505,6 @@ characteristics of the capability and its implementation.
 Each recommendation identifies its intended audience; see
 [[#how-to-read-this-document]].
 
-
 ## Design around capabilities, not components ## {#primary-guidance}
 
 <p><strong>Applies to:</strong> [=specification authors=].</p>
@@ -541,7 +518,6 @@ independent implementations, interoperability, and competition.
 Dependencies on particular components or implementation-specific
 behaviour can become difficult to remove once Web content
 relies on them.
-
 
 ### Decouple the API contract from component implementations ### {#decouple-the-api-contract}
 
@@ -567,7 +543,6 @@ handles results and errors without requiring a particular
 translation model or exposing its identity.
 </div>
 
-
 ### Support progressive enhancement ### {#support-progressive-enhancement}
 
 <p><strong>Applies to:</strong> [=specification authors=].</p>
@@ -585,7 +560,6 @@ Where practical, Web applications should remain usable when
 a capability is unavailable. A capability's dependence on
 a particular class of component should not require Web
 content to depend on a specific implementation.
-
 
 ## Preserve origin isolation and constrain shared state ## {#preserve-the-origin-based-security-model}
 
@@ -610,7 +584,6 @@ introduce cross-origin information leakage, including
 and
 <a href="#threat-cross-origin-state-via-adaptation">cross-origin influence through shared mutable state</a>.
 
-
 ### Minimize component observability ### {#origin-bound-but-not-perfectly-invisible}
 
 <p><strong>Applies to:</strong> [=specification authors=] and
@@ -629,7 +602,7 @@ versions, or other implementation details that are not
 necessary to use the capability.
 
 <div id="guac-example-2" class="example">
-A Web application offering a "read this to me" feature may
+A Web application offering a "read this to me" feature <span class="allow-2119">may</span>
 need to determine whether speech synthesis is available
 immediately or requires a component download. This allows
 the application to provide appropriate feedback or offer
@@ -654,7 +627,6 @@ and cross-origin information leakage.
 Where indirect observation cannot reasonably be eliminated,
 designs **SHOULD** minimize the information that can be
 inferred.
-
 
 ### Constrain persistent shared state ### {#constrain-persistent-global-state}
 
@@ -693,7 +665,6 @@ For additional considerations concerning state derived
 through machine learning, see
 [[#machine-learning-components]].
 
-
 ## Preserve the device trust boundary ## {#device-bound-by-default}
 
 <p><strong>Applies to:</strong> [=specification authors=] and
@@ -717,10 +688,8 @@ The device boundary is the default trust boundary, but
 other execution models may be appropriate. For example,
 a user may choose a remote processing service, or a user
 agent may be implemented as a streaming or thin client.
-
 Such execution models introduce additional considerations
 concerning transparency, data disclosure, and user control.
-
 
 ### Remote processing and informed user choice ### {#local-by-default-remote-by-consent}
 
@@ -754,7 +723,7 @@ data-handling requirements that affect whether it can
 use a remotely provided capability.
 
 <div id="guac-example-3" class="example">
-A Web application handling confidential documents may
+A Web application handling confidential documents <span class="allow-2119">may</span>
 need to avoid invoking a capability if doing so would
 disclose document contents to an external processing
 provider.
@@ -776,7 +745,6 @@ or cross-origin information leakage.
 
 These recommendations address risks associated with
 <a href="#threat-remote-processing-disclosure">remote processing disclosure</a>.
-
 
 ## Preserve user agency and support responsible component management ## {#user-agency-and-transparency}
 
@@ -800,12 +768,12 @@ reasonable expectations concerning storage, network usage,
 or control over their devices.
 
 <div id="guac-example-4" class="example">
-A user agent may allow a user to manage downloaded
+A user agent <span class="allow-2119">may</span> allow a user to manage downloaded
 translation capabilities by language, without requiring
 the user to understand which models or other software
 artifacts provide those capabilities.
 
-Similarly, a user agent should take account of a user's
+Similarly, a user agent <span class="allow-2119">should</span> take account of a user's
 network preferences before initiating a large component
 download over a metered connection.
 </div>
@@ -813,7 +781,6 @@ download over a metered connection.
 User-facing controls and configuration choices **SHOULD NOT**
 be unnecessarily exposed to Web content, consistent with
 [[#origin-bound-but-not-perfectly-invisible]].
-
 
 ### Define appropriate lifecycle and update semantics ### {#clear-lifecycle-and-update-semantics}
 
@@ -852,7 +819,6 @@ implementation details or create tracking signals,
 including those associated with
 <a href="#threat-update-cadence-correlation">update-cadence correlation</a>.
 
-
 ## Ensure component integrity and execution isolation ## {#strong-security-boundaries}
 
 GUACs are software artifacts on which the user agent relies
@@ -864,7 +830,6 @@ The management and execution models described in
 [[#architectural-and-trust-models]] influence where
 security controls can be enforced and which parties are
 responsible for enforcing them.
-
 
 ### Component provenance and integrity ### {#component-provenance-and-integrity}
 
@@ -884,7 +849,6 @@ components and the consequences of compromise.
 
 These recommendations address
 <a href="#threat-supply-chain-compromise">supply-chain compromise</a>.
-
 
 ### Safe use of shared execution resources ### {#safe-use-of-shared-resources}
 
@@ -922,7 +886,6 @@ These recommendations address both
 <a href="#threat-warm-vs-cold-timing">shared-resource side channels</a>
 and
 <a href="#threat-shared-resource-contention">shared-resource contention</a>.
-
 
 ## Avoid unnecessary centralization ## {#avoid-centralized-control-points}
 
@@ -963,12 +926,12 @@ Web ecosystem.
 # Machine learning components # {#machine-learning-components}
 
 <p><strong>Applies to:</strong> [=specification authors=] and [=user agent implementers=].</p>
+
 Machine learning components can introduce additional architectural considerations arising from 
 data-dependent behaviour, adaptation, retained state, and variability in outputs.
 
 The following guidance supplements the general architectural guidance in this Finding, with 
 particular attention to origin isolation, privacy, user agency, and interoperability.
-
 
 ## Training, adaptation, and derived state ## {#inference-first-design}
 
@@ -993,11 +956,10 @@ that provide the intended capability without modifying shared
 model state or introducing unnecessary persistent state.
 
 <div id="guac-example-6" class="example">
-A language assistance capability may adapt its responses using
+A language assistance capability <span class="allow-2119">may</span> adapt its responses using
 contextual information associated with a particular origin or
 user preference without modifying the underlying shared model.
 </div>
-
 
 ### Protection of derived state ### {#bounded-and-non-observable-state}
 
@@ -1021,12 +983,15 @@ In particular:
 * Model outputs **SHOULD NOT** disclose sensitive information
     from previous interactions outside the context in which
     that information was provided or intended to be used.
+
 * Data derived from interactions with one origin **SHOULD NOT**
     influence behaviour observable by another origin without
     appropriate authorization and safeguards.
+
 * State associated with adaptation, personalization, and
     caching **SHOULD** be isolated by origin or otherwise
     protected against unauthorized observation and influence.
+
 * Retention of derived state **SHOULD** be limited to what
     is necessary to support the intended capability.
 
@@ -1034,7 +999,6 @@ These recommendations address
 <a href="#threat-local-inference-leakage">sensitive information leakage through retained state</a>
 and
 <a href="#threat-cross-origin-state-via-adaptation">cross-origin influence through shared mutable state</a>.
-
 
 ### Conditions for training and adaptation ### {#training-and-adaptation-exceptional-case}
 
@@ -1055,14 +1019,19 @@ and implementations **SHOULD** ensure that:
 
 * Origin isolation and the protections for derived state
     described above are preserved.
+
 * Data collection and retention are minimized.
+
 * Users are provided with appropriate transparency and
     meaningful control, including informed opt-in and the
     ability to disable or reset learned behaviour.
+
 * The scope and effects of resetting learned behaviour
     are clear to the user.
+
 * Any off-device processing or disclosure is consistent
     with [[#local-by-default-remote-by-consent]].
+
 * Changes in model behaviour remain consistent with the
     capability's specified interoperability guarantees;
     see [[#output-stability-and-interoperability]].
@@ -1106,7 +1075,6 @@ cross-cutting considerations that apply throughout the architectural
 guidance in this Finding. The following recommendations highlight
 additional considerations relevant to capabilities that rely on GUACs.
 
-
 ## Interoperability ## {#guac-interoperability}
 
 <p><strong>Applies to:</strong> [=specification authors=] and
@@ -1132,7 +1100,6 @@ where strict determinism is neither feasible nor necessary.
 
 For additional considerations specific to machine learning
 components, see [[#output-stability-and-interoperability]].
-
 
 ## Internationalization ## {#guac-internationalization}
 
@@ -1161,17 +1128,16 @@ support the intended capability, consistent with
 [[#origin-bound-but-not-perfectly-invisible]].
 
 <div id="guac-example-7" class="example">
-A translation capability may need to indicate whether a
+A translation capability <span class="allow-2119">may</span> need to indicate whether a
 requested language pair is supported or available for
 immediate use. Exposing the complete set of installed
-language resources, however, may reveal substantially
+language resources, however, <span class="allow-2119">may</span> reveal substantially
 more information about the user than is necessary.
 
-The presence of resources for an uncommon language may
+The presence of resources for an uncommon language <span class="allow-2119">may</span>
 contribute significantly to
 <a href="#threat-installed-set-fingerprinting">installed-set fingerprinting</a>.
 </div>
-
 
 ## Accessibility ## {#guac-accessibility}
 
@@ -1221,6 +1187,7 @@ keep effects origin-bound while treating availability as an intentional, minimal
 Future specifications that rely on GUACs are expected to address these points explicitly during design and review.
 
 # Open questions # {#open-questions}
+
 There is not yet agreement on the name. 
 "Global User Agent Component" tries to capture two ideas: the component is **shared** (across origins and/or features, not private to one) and it is **managed globally** at the user-agent or OS level rather than per-site.
 
@@ -1236,15 +1203,21 @@ The exact name is an [[#open-questions|open question]].
     The name ("global"?
     "updatable"?
     "separable"?) is unresolved.
+
 2. **What does "global" add**: shared-across-origins, managed-above-the-origin, or updatable-independently?
+
 3. **Separable vs. updatable**, and how to classify pre-existing-but-updatable subsystems (older speech engines, protocol handlers).
+
 4. **Boundary cases**: are the root certificate store, Safe Browsing data, and built-in voice/search integration GUACs?
     The Finding applies guidance proportionally rather than deciding.
-5. **Device-bound under remote processing** — what does "device-bound" guarantee once remote-backed, and what form must consent take (prompt, gesture, persistent setting)?
-6. **Observability vs. uniformity**: how much availability/readiness must be exposed for good UX without becoming a fingerprint or a cross-origin channel?
-7. **Warm-model timing (<a href="#threat-warm-vs-cold-timing">warm-vs-cold timing</a>)**: a mitigation that preserves the performance benefit that motivates sharing.
-8. **Decentralised distribution (<a href="#threat-distribution-time-disclosure">distribution-time disclosure</a>)**: multi-source, privacy-preserving distribution without a single authority.
 
+5. **Device-bound under remote processing** — what does "device-bound" guarantee once remote-backed, and what form must consent take (prompt, gesture, persistent setting)?
+
+6. **Observability vs. uniformity**: how much availability/readiness must be exposed for good UX without becoming a fingerprint or a cross-origin channel?
+
+7. **Warm-model timing (<a href="#threat-warm-vs-cold-timing">warm-vs-cold timing</a>)**: a mitigation that preserves the performance benefit that motivates sharing.
+
+8. **Decentralised distribution (<a href="#threat-distribution-time-disclosure">distribution-time disclosure</a>)**: multi-source, privacy-preserving distribution without a single authority.
 
 # Acknowledgements # {#acknowledgements}
 
@@ -1257,13 +1230,15 @@ The editors thank **Jeffrey Yasskin** for the challenges that reshaped the devic
 ## GUAC classification of the browser-services inventory ## {#guac-classification}
 
 This appendix samples a set of "browser global services" inventory through that Finding's decision procedure. 
-
 The procedure to recognise a resource is GUAC is presented **in order** as follows:
 
 1. **Precondition**: is it a discrete component the **UA or OS delivers to and manages on the device**?
     Not an OS/device binding, a remote/cloud endpoint, per-user data, or an origin-provided script.
+
 2. **G1 - independently updatable:** delivered/updated independently of the UA's *significant version*, not only in lockstep with the browser binary.
+
 3. **G2 - shared beyond one feature:** one installed copy used by >1 feature, or reachable by >1 origin.
+
 4. **Web-exposed?**
     can Web content invoke it or observe its effects?
     IF **Web-exposed GUAC** (THEN: Finding applies in full) ELSE **Internal-only GUAC** (THEN: all but the cross-origin principles).
@@ -1295,135 +1270,4 @@ Legend: OK = met, NO = not met, ~ = conditional (see footnotes), - = not reached
     <tr><td>10</td><td>Root certificate trust store</td><td>OK</td><td>OK</td><td>OK</td><td>NO</td><td><strong>Internal-only GUAC</strong></td></tr>
     <tr><td>11</td><td>Tracker / ad blocklists</td><td>OK</td><td>OK</td><td>OK</td><td>NO</td><td><strong>Internal-only GUAC</strong></td></tr>
     <tr><td>12</td><td>Parental controls / categorization</td><td>NO</td><td>-</td><td>-</td><td>-</td><td>Not a GUAC -- cloud service</td></tr>
-    <tr><td>13</td><td>On-device LLM runtime</td><td>OK</td><td>OK</td><td>OK</td><td>OK</td><td><strong>Web-exposed GUAC</strong> (flagship -- 4 APIs share one model)</td></tr>
-    <tr><td>14</td><td>Auto image alt-text</td><td>OK</td><td>OK</td><td>~</td><td>NO</td><td><strong>Internal-only GUAC</strong> / Not a GUAC (d)</td></tr>
-    <tr><td>15</td><td>Smart form suggestions</td><td>~</td><td>~</td><td>NO</td><td>-</td><td>Not a GUAC -- feature-specific (e)</td></tr>
-    <tr><td>16</td><td>Screen reader accessibility tree</td><td>NO</td><td>-</td><td>-</td><td>-</td><td>Not a GUAC -- an interface to OS AT, not a component</td></tr>
-    <tr><td>17</td><td>Reader mode extraction</td><td>OK</td><td>NO</td><td>-</td><td>-</td><td>Not a GUAC -- built-in feature (fails G1)</td></tr>
-    <tr><td>18</td><td>Password / address / card autofill</td><td>NO</td><td>-</td><td>-</td><td>-</td><td>Not a GUAC -- per-user data</td></tr>
-    <tr><td>19</td><td>Account sync</td><td>NO</td><td>-</td><td>-</td><td>-</td><td>Not a GUAC -- cloud service</td></tr>
-    <tr><td>20</td><td>WebAuthn / passkeys</td><td>NO</td><td>-</td><td>-</td><td>-</td><td>Not a GUAC -- OS/hardware binding</td></tr>
-    <tr><td>21</td><td>DRM content decryption module</td><td>OK</td><td>OK</td><td>OK</td><td>OK</td><td><strong>Web-exposed GUAC</strong> (embedded third-party binary)</td></tr>
-    <tr><td>22</td><td>Geolocation</td><td>NO</td><td>-</td><td>-</td><td>-</td><td>Not a GUAC -- OS/positioning binding</td></tr>
-    <tr><td>23</td><td>Web Bluetooth</td><td>NO</td><td>-</td><td>-</td><td>-</td><td>Not a GUAC -- OS/device binding</td></tr>
-    <tr><td>24</td><td>Web USB</td><td>NO</td><td>-</td><td>-</td><td>-</td><td>Not a GUAC -- OS/device binding</td></tr>
-    <tr><td>25</td><td>Web Serial</td><td>NO</td><td>-</td><td>-</td><td>-</td><td>Not a GUAC -- OS/device binding</td></tr>
-    <tr><td>26</td><td>Web NFC</td><td>NO</td><td>-</td><td>-</td><td>-</td><td>Not a GUAC -- OS/device binding</td></tr>
-    <tr><td>27</td><td>WebXR</td><td>NO</td><td>-</td><td>-</td><td>-</td><td>Not a GUAC -- OS/runtime binding</td></tr>
-    <tr><td>28</td><td>Web MIDI</td><td>NO</td><td>-</td><td>-</td><td>-</td><td>Not a GUAC -- OS/device binding</td></tr>
-    <tr><td>29</td><td>Ambient light / proximity sensors</td><td>NO</td><td>-</td><td>-</td><td>-</td><td>Not a GUAC -- OS/device binding</td></tr>
-    <tr><td>30</td><td>Battery Status API</td><td>NO</td><td>-</td><td>-</td><td>-</td><td>Not a GUAC -- OS binding</td></tr>
-    <tr><td>31</td><td>Push notifications</td><td>NO</td><td>-</td><td>-</td><td>-</td><td>Not a GUAC -- cloud/OS service</td></tr>
-    <tr><td>32</td><td>Clipboard access</td><td>NO</td><td>-</td><td>-</td><td>-</td><td>Not a GUAC -- OS binding</td></tr>
-    <tr><td>33</td><td>File System Access API</td><td>NO</td><td>-</td><td>-</td><td>-</td><td>Not a GUAC -- OS binding</td></tr>
-    <tr><td>34</td><td>Web Share API</td><td>NO</td><td>-</td><td>-</td><td>-</td><td>Not a GUAC -- OS binding</td></tr>
-    <tr><td>35</td><td>WebOTP</td><td>NO</td><td>-</td><td>-</td><td>-</td><td>Not a GUAC -- OS binding</td></tr>
-    <tr><td>36</td><td>Local font access</td><td>NO</td><td>-</td><td>-</td><td>-</td><td>Not a GUAC -- OS binding (g)</td></tr>
-    <tr><td>37</td><td>Contact Picker API</td><td>NO</td><td>-</td><td>-</td><td>-</td><td>Not a GUAC -- OS binding</td></tr>
-    <tr><td>38</td><td>Print to PDF</td><td>NO</td><td>-</td><td>-</td><td>-</td><td>Not a GUAC -- OS binding</td></tr>
-    <tr><td>39</td><td>DNS-over-HTTPS resolver</td><td>NO</td><td>-</td><td>-</td><td>-</td><td>Not a GUAC -- cloud service</td></tr>
-    <tr><td>40</td><td>HSTS preload / Public Suffix List</td><td>OK</td><td>~</td><td>OK</td><td>NO</td><td><strong>Internal-only GUAC</strong> (f)</td></tr>
-    <tr><td>41</td><td>Download protection</td><td>OK</td><td>OK</td><td>OK</td><td>NO</td><td><strong>Internal-only GUAC</strong></td></tr>
-    <tr><td>42</td><td>Privacy Sandbox / Topics API</td><td>OK</td><td>OK</td><td>OK</td><td>OK</td><td><strong>Web-exposed GUAC</strong> (h)</td></tr>
-    <tr><td>43</td><td>Payment Request API</td><td>NO</td><td>-</td><td>-</td><td>-</td><td>Not a GUAC -- OS/wallet binding</td></tr>
-    <tr><td>44</td><td>Address bar autocomplete</td><td>NO</td><td>-</td><td>-</td><td>-</td><td>Not a GUAC -- user data + remote suggest</td></tr>
-  </tbody>
-</table>
-
-**Footnotes (conditional rows):**
-
-* **(a) Speech-to-text.**
-    A GUAC only where the browser uses a delivered **on-device** ASR model; where it routes audio to **cloud** ASR it fails the precondition (remote service).
-* **(b) Page translation.**
-    This internal translate UI is internal-only, but the *same* on-device translation model is a **web-exposed GUAC** when reached through the Translator API (#05) -- one component, two access paths.
-* **(c) Spell check.**
-    Internal-only GUAC where the browser **delivers and manages dictionaries** (e.g. Hunspell language packs); Not a GUAC where it delegates to the **OS spellchecker** (fails the precondition -- an OS binding).
-* **(d) Auto image alt-text.**
-    If the vision model is **shared across features**, it is an internal-only GUAC; if it is **private to the single alt-text feature** it fails G2 and is not a GUAC.
-    This is the genuine boundary the Finding calls out.
-* **(e) Smart form suggestions.**
-    A feature-specific enhancement layered on autofill; fails G2 (single feature).
-    It becomes a GUAC only if a shared, UA-delivered on-device model backs it.
-* **(f) HSTS preload / PSL.**
-    Internal-only GUAC where shipped and updated **out of band** (e.g. via a component updater); where compiled into the binary and updated **only on release** it fails G1.
-* **(g) Local font access.**
-    Fails the precondition -- fonts are OS/user assets reached through a binding, not a UA-delivered component.
-    It is a notable *fingerprinting* surface, but that does not make it a GUAC.
-* **(h) Topics API.**
-    Passes G2 via "reachable by more than one origin" -- every origin can reach the one classifier -- which is precisely why its cross-origin profiling risk is in scope.
-    It is a GUAC despite backing a single API.
-
-## Summary ## {#summary}
-
-<table class="data">
-  <thead>
-    <tr>
-      <th>Outcome</th>
-      <th>Count</th>
-      <th>Rows</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td><strong>Web-exposed GUAC</strong></td>
-      <td>6</td>
-      <td>01(a), 02, 05, 13, 21, 42</td>
-    </tr>
-    <tr>
-      <td><strong>Internal-only GUAC</strong></td>
-      <td>7 (+2 conditional)</td>
-      <td>03, 04, 08, 10, 11, 41, 40(f); +06(c), 14(d)</td>
-    </tr>
-    <tr>
-      <td><strong>Not a GUAC -- OS/device/hardware binding</strong></td>
-      <td>19</td>
-      <td>16, 20, 22, 23, 24, 25, 26, 27, 28, 29, 30, 32, 33, 34, 35, 36, 37, 38, 43</td>
-    </tr>
-    <tr>
-      <td><strong>Not a GUAC -- cloud/remote service</strong></td>
-      <td>6</td>
-      <td>07, 09, 12, 19, 31, 39</td>
-    </tr>
-    <tr>
-      <td><strong>Not a GUAC -- user data / built-in / feature-specific</strong></td>
-      <td>4</td>
-      <td>17 (built-in), 18 (user data), 15 (feature-specific), 44 (user data + remote)</td>
-    </tr>
-  </tbody>
-</table>
-
-<pre class="biblio">
-{
-  "DESIGN-PRINCIPLES": {
-    "title": "Web Platform Design Principles",
-    "href": "https://www.w3.org/TR/design-principles/",
-    "authors": ["W3C Technical Architecture Group"],
-    "publisher": "W3C"
-  },
-  "PRIVACY-PRINCIPLES": {
-    "title": "Privacy Principles",
-    "href": "https://www.w3.org/TR/privacy-principles/",
-    "authors": ["Robin Berjon", "Jeffrey Yasskin"],
-    "publisher": "W3C",
-    "date": "2025"
-  },
-  "ETHICAL-WEB": {
-    "title": "Ethical Web Principles",
-    "href": "https://www.w3.org/TR/ethical-web-principles/",
-    "authors": ["W3C Technical Architecture Group"],
-    "publisher": "W3C"
-  },
-  "FINGERPRINTING-GUIDANCE": {
-    "title": "Mitigating Browser Fingerprinting in Web Specifications",
-    "href": "https://www.w3.org/TR/fingerprinting-guidance/",
-    "authors": ["Nick Doty"],
-    "publisher": "W3C"
-  },
-  "SECURITY-PRIVACY-QUESTIONNAIRE": {
-    "title": "Self-Review Questionnaire: Security and Privacy",
-    "href": "https://www.w3.org/TR/security-privacy-questionnaire/",
-    "authors": ["W3C Technical Architecture Group"],
-    "publisher": "W3C"
-  }
-}
-</pre>
+    <tr><td>13</td><td>On-device LLM runtime</td><td>OK</td><td>OK</td><td>OK</td><td>OK</td><td><strong>Web-exposed GUAC</strong> (flagship -- 4 APIs share o
