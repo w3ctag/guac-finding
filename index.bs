@@ -1270,4 +1270,142 @@ Legend: OK = met, NO = not met, ~ = conditional (see footnotes), - = not reached
     <tr><td>10</td><td>Root certificate trust store</td><td>OK</td><td>OK</td><td>OK</td><td>NO</td><td><strong>Internal-only GUAC</strong></td></tr>
     <tr><td>11</td><td>Tracker / ad blocklists</td><td>OK</td><td>OK</td><td>OK</td><td>NO</td><td><strong>Internal-only GUAC</strong></td></tr>
     <tr><td>12</td><td>Parental controls / categorization</td><td>NO</td><td>-</td><td>-</td><td>-</td><td>Not a GUAC -- cloud service</td></tr>
-    <tr><td>13</td><td>On-device LLM runtime</td><td>OK</td><td>OK</td><td>OK</td><td>OK</td><td><strong>Web-exposed GUAC</strong> (flagship -- 4 APIs share o
+    <tr><td>13</td><td>On-device LLM runtime</td><td>OK</td><td>OK</td><td>OK</td><td>OK</td><td><strong>Web-exposed GUAC</strong> (flagship -- 4 APIs share one model)</td></tr>
+    <tr><td>14</td><td>Auto image alt-text</td><td>OK</td><td>OK</td><td>~</td><td>NO</td><td><strong>Internal-only GUAC</strong> / Not a GUAC (d)</td></tr>
+    <tr><td>15</td><td>Smart form suggestions</td><td>~</td><td>~</td><td>NO</td><td>-</td><td>Not a GUAC -- feature-specific (e)</td></tr>
+    <tr><td>16</td><td>Screen reader accessibility tree</td><td>NO</td><td>-</td><td>-</td><td>-</td><td>Not a GUAC -- an interface to OS AT, not a component</td></tr>
+    <tr><td>17</td><td>Reader mode extraction</td><td>OK</td><td>NO</td><td>-</td><td>-</td><td>Not a GUAC -- built-in feature (fails G1)</td></tr>
+    <tr><td>18</td><td>Password / address / card autofill</td><td>NO</td><td>-</td><td>-</td><td>-</td><td>Not a GUAC -- per-user data</td></tr>
+    <tr><td>19</td><td>Account sync</td><td>NO</td><td>-</td><td>-</td><td>-</td><td>Not a GUAC -- cloud service</td></tr>
+    <tr><td>20</td><td>WebAuthn / passkeys</td><td>NO</td><td>-</td><td>-</td><td>-</td><td>Not a GUAC -- OS/hardware binding</td></tr>
+    <tr><td>21</td><td>DRM content decryption module</td><td>OK</td><td>OK</td><td>OK</td><td>OK</td><td><strong>Web-exposed GUAC</strong> (embedded third-party binary)</td></tr>
+    <tr><td>22</td><td>Geolocation</td><td>NO</td><td>-</td><td>-</td><td>-</td><td>Not a GUAC -- OS/positioning binding</td></tr>
+    <tr><td>23</td><td>Web Bluetooth</td><td>NO</td><td>-</td><td>-</td><td>-</td><td>Not a GUAC -- OS/device binding</td></tr>
+    <tr><td>24</td><td>Web USB</td><td>NO</td><td>-</td><td>-</td><td>-</td><td>Not a GUAC -- OS/device binding</td></tr>
+    <tr><td>25</td><td>Web Serial</td><td>NO</td><td>-</td><td>-</td><td>-</td><td>Not a GUAC -- OS/device binding</td></tr>
+    <tr><td>26</td><td>Web NFC</td><td>NO</td><td>-</td><td>-</td><td>-</td><td>Not a GUAC -- OS/device binding</td></tr>
+    <tr><td>27</td><td>WebXR</td><td>NO</td><td>-</td><td>-</td><td>-</td><td>Not a GUAC -- OS/runtime binding</td></tr>
+    <tr><td>28</td><td>Web MIDI</td><td>NO</td><td>-</td><td>-</td><td>-</td><td>Not a GUAC -- OS/device binding</td></tr>
+    <tr><td>29</td><td>Ambient light / proximity sensors</td><td>NO</td><td>-</td><td>-</td><td>-</td><td>Not a GUAC -- OS/device binding</td></tr>
+    <tr><td>30</td><td>Battery Status API</td><td>NO</td><td>-</td><td>-</td><td>-</td><td>Not a GUAC -- OS binding</td></tr>
+    <tr><td>31</td><td>Push notifications</td><td>NO</td><td>-</td><td>-</td><td>-</td><td>Not a GUAC -- cloud/OS service</td></tr>
+    <tr><td>32</td><td>Clipboard access</td><td>NO</td><td>-</td><td>-</td><td>-</td><td>Not a GUAC -- OS binding</td></tr>
+    <tr><td>33</td><td>File System Access API</td><td>NO</td><td>-</td><td>-</td><td>-</td><td>Not a GUAC -- OS binding</td></tr>
+    <tr><td>34</td><td>Web Share API</td><td>NO</td><td>-</td><td>-</td><td>-</td><td>Not a GUAC -- OS binding</td></tr>
+    <tr><td>35</td><td>WebOTP</td><td>NO</td><td>-</td><td>-</td><td>-</td><td>Not a GUAC -- OS binding</td></tr>
+    <tr><td>36</td><td>Local font access</td><td>NO</td><td>-</td><td>-</td><td>-</td><td>Not a GUAC -- OS binding (g)</td></tr>
+    <tr><td>37</td><td>Contact Picker API</td><td>NO</td><td>-</td><td>-</td><td>-</td><td>Not a GUAC -- OS binding</td></tr>
+    <tr><td>38</td><td>Print to PDF</td><td>NO</td><td>-</td><td>-</td><td>-</td><td>Not a GUAC -- OS binding</td></tr>
+    <tr><td>39</td><td>DNS-over-HTTPS resolver</td><td>NO</td><td>-</td><td>-</td><td>-</td><td>Not a GUAC -- cloud service</td></tr>
+    <tr><td>40</td><td>HSTS preload / Public Suffix List</td><td>OK</td><td>~</td><td>OK</td><td>NO</td><td><strong>Internal-only GUAC</strong> (f)</td></tr>
+    <tr><td>41</td><td>Download protection</td><td>OK</td><td>OK</td><td>OK</td><td>NO</td><td><strong>Internal-only GUAC</strong></td></tr>
+    <tr><td>42</td><td>Privacy Sandbox / Topics API</td><td>OK</td><td>OK</td><td>OK</td><td>OK</td><td><strong>Web-exposed GUAC</strong> (h)</td></tr>
+    <tr><td>43</td><td>Payment Request API</td><td>NO</td><td>-</td><td>-</td><td>-</td><td>Not a GUAC -- OS/wallet binding</td></tr>
+    <tr><td>44</td><td>Address bar autocomplete</td><td>NO</td><td>-</td><td>-</td><td>-</td><td>Not a GUAC -- user data + remote suggest</td></tr>
+  </tbody>
+</table>
+
+**Footnotes (conditional rows):**
+
+\* **(a) Speech-to-text.**
+    A GUAC only where the browser uses a delivered **on-device** ASR model; where it routes audio to **cloud** ASR it fails the precondition (remote service).
+
+\* **(b) Page translation.**
+    This internal translate UI is internal-only, but the *same* on-device translation model is a **web-exposed GUAC** when reached through the Translator API (#05) -- one component, two access paths.
+
+\* **(c) Spell check.**
+    Internal-only GUAC where the browser **delivers and manages dictionaries** (e.g. Hunspell language packs); Not a GUAC where it delegates to the **OS spellchecker** (fails the precondition -- an OS binding).
+
+\* **(d) Auto image alt-text.**
+    If the vision model is **shared across features**, it is an internal-only GUAC; if it is **private to the single alt-text feature** it fails G2 and is not a GUAC.
+    This is the genuine boundary the Finding calls out.
+
+\* **(e) Smart form suggestions.**
+    A feature-specific enhancement layered on autofill; fails G2 (single feature).
+    It becomes a GUAC only if a shared, UA-delivered on-device model backs it.
+
+\* **(f) HSTS preload / PSL.**
+    Internal-only GUAC where shipped and updated **out of band** (e.g. via a component updater); where compiled into the binary and updated **only on release** it fails G1.
+
+\* **(g) Local font access.**
+    Fails the precondition -- fonts are OS/user assets reached through a binding, not a UA-delivered component.
+    It is a notable *fingerprinting* surface, but that does not make it a GUAC.
+
+\* **(h) Topics API.**
+    Passes G2 via "reachable by more than one origin" -- every origin can reach the one classifier -- which is precisely why its cross-origin profiling risk is in scope.
+    It is a GUAC despite backing a single API.
+
+## Summary ## {#summary}
+
+<table class="data">
+  <thead>
+    <tr>
+      <th>Outcome</th>
+      <th>Count</th>
+      <th>Rows</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>Web-exposed GUAC</strong></td>
+      <td>6</td>
+      <td>01(a), 02, 05, 13, 21, 42</td>
+    </tr>
+    <tr>
+      <td><strong>Internal-only GUAC</strong></td>
+      <td>7 (+2 conditional)</td>
+      <td>03, 04, 08, 10, 11, 41, 40(f); +06(c), 14(d)</td>
+    </tr>
+    <tr>
+      <td><strong>Not a GUAC -- OS/device/hardware binding</strong></td>
+      <td>19</td>
+      <td>16, 20, 22, 23, 24, 25, 26, 27, 28, 29, 30, 32, 33, 34, 35, 36, 37, 38, 43</td>
+    </tr>
+    <tr>
+      <td><strong>Not a GUAC -- cloud/remote service</strong></td>
+      <td>6</td>
+      <td>07, 09, 12, 19, 31, 39</td>
+    </tr>
+    <tr>
+      <td><strong>Not a GUAC -- user data / built-in / feature-specific</strong></td>
+      <td>4</td>
+      <td>17 (built-in), 18 (user data), 15 (feature-specific), 44 (user data + remote)</td>
+    </tr>
+  </tbody>
+</table>
+
+<pre class="biblio">
+{
+  "DESIGN-PRINCIPLES": {
+    "title": "Web Platform Design Principles",
+    "href": "https://www.w3.org/TR/design-principles/",
+    "authors": ["W3C Technical Architecture Group"],
+    "publisher": "W3C"
+  },
+  "PRIVACY-PRINCIPLES": {
+    "title": "Privacy Principles",
+    "href": "https://www.w3.org/TR/privacy-principles/",
+    "authors": ["Robin Berjon", "Jeffrey Yasskin"],
+    "publisher": "W3C",
+    "date": "2025"
+  },
+  "ETHICAL-WEB": {
+    "title": "Ethical Web Principles",
+    "href": "https://www.w3.org/TR/ethical-web-principles/",
+    "authors": ["W3C Technical Architecture Group"],
+    "publisher": "W3C"
+  },
+  "FINGERPRINTING-GUIDANCE": {
+    "title": "Mitigating Browser Fingerprinting in Web Specifications",
+    "href": "https://www.w3.org/TR/fingerprinting-guidance/",
+    "authors": ["Nick Doty"],
+    "publisher": "W3C"
+  },
+  "SECURITY-PRIVACY-QUESTIONNAIRE": {
+    "title": "Self-Review Questionnaire: Security and Privacy",
+    "href": "https://www.w3.org/TR/security-privacy-questionnaire/",
+    "authors": ["W3C Technical Architecture Group"],
+    "publisher": "W3C"
+  }
+}
+</pre>
