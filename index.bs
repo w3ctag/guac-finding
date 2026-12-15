@@ -560,7 +560,7 @@ behaviour need to be interoperable and which may vary between
 implementations. For capabilities with non-deterministic outputs,
 see [[#output-stability-and-interoperability]].
 
-<div class="example">
+<div id="guac-example" class="example">
 A translation API can define how Web content requests a
 translation, specifies source and target languages, and
 handles results and errors without requiring a particular
@@ -628,7 +628,7 @@ They **SHOULD NOT** expose component identifiers, exact
 versions, or other implementation details that are not
 necessary to use the capability.
 
-<div class="example">
+<div id="guac-example-2" class="example">
 A Web application offering a "read this to me" feature may
 need to determine whether speech synthesis is available
 immediately or requires a component download. This allows
@@ -753,7 +753,7 @@ However, a site may have legitimate confidentiality or
 data-handling requirements that affect whether it can
 use a remotely provided capability.
 
-<div class="example">
+<div id="guac-example-3" class="example">
 A Web application handling confidential documents may
 need to avoid invoking a capability if doing so would
 disclose document contents to an external processing
@@ -799,7 +799,7 @@ Installation and updates **SHOULD NOT** violate users'
 reasonable expectations concerning storage, network usage,
 or control over their devices.
 
-<div class="example">
+<div id="guac-example-4" class="example">
 A user agent may allow a user to manage downloaded
 translation capabilities by language, without requiring
 the user to understand which models or other software
@@ -903,7 +903,7 @@ Where access to a device or resource is exclusive, user
 agents **SHOULD** arbitrate access to preserve security,
 privacy, and appropriate availability.
 
-<div class="example">
+<div id="guac-example-5" class="example">
 A component using a shared GPU for on-device inference
 needs to prevent unauthorized access to memory associated
 with other execution contexts.
@@ -992,7 +992,7 @@ model state. Where practical, designs should favour approaches
 that provide the intended capability without modifying shared
 model state or introducing unnecessary persistent state.
 
-<div class="example">
+<div id="guac-example-6" class="example">
 A language assistance capability may adapt its responses using
 contextual information associated with a particular origin or
 user preference without modifying the underlying shared model.
@@ -1160,7 +1160,7 @@ availability **SHOULD** be limited to what is necessary to
 support the intended capability, consistent with
 [[#origin-bound-but-not-perfectly-invisible]].
 
-<div class="example">
+<div id="guac-example-7" class="example">
 A translation capability may need to indicate whether a
 requested language pair is supported or available for
 immediate use. Exposing the complete set of installed
@@ -1254,7 +1254,7 @@ The editors thank **Jeffrey Yasskin** for the challenges that reshaped the devic
 
 # Appendix # {#appendix}
 
-## GUAC classification of the browser-services inventory # {#guac-classification}
+## GUAC classification of the browser-services inventory ## {#guac-classification}
 
 This appendix samples a set of "browser global services" inventory through that Finding's decision procedure. 
 
